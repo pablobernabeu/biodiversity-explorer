@@ -65,7 +65,8 @@ compare_server <- function(id, data) {
   moduleServer(id, function(input, output, session) {
 
     # The occurrences in scope: the explicit country picks, or all when empty.
-    # The sidebar's taxon-group filter is already applied upstream in `data`.
+    # The sidebar's taxon-group and year-range filters are already applied
+    # upstream in `data`.
     selected_observations <- reactive({
       observations <- data()
       picks <- input$countries

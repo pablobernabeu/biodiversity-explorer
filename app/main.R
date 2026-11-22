@@ -409,7 +409,16 @@ server <- function(id) {
 
     filters <- filters_server("filters", biodiversity_data)
 
-    # The map and summary react to country + group + status (all matching
+    # Narrow an occurrence table to the sidebar's year range. Group and year are
+    # the two general scoping filters, so both flow through to every view; the
+    # helper keeps the range check in one place. Call it inside a reactive so the
+    # dependency on the slider is registered.
+    apply_year_filter <- function(dt) {
+      yr <- filters$years()
+      if (!is.null(yr) && length(yr) == 2) dt[year >= yr[1] & year <= yr[2]] else dt
+    }
+
+    # The map and summary react to country + group + status + years (all matching
     # species); the species selector then focuses one of them.
     filtered <- reactive({
       out <- filter_observations(
@@ -418,17 +427,14 @@ server <- function(id) {
         groups  = filters$groups(),
         status  = filters$status()
       )
-      yr <- filters$years()
-      if (!is.null(yr) && length(yr) == 2) {
-        out <- out[year >= yr[1] & year <= yr[2]]
-      }
-      out
+      apply_year_filter(out)
     })
 
-    # The country comparison spans all countries, optionally narrowed to the
-    # selected taxonomic groups.
+    # The country comparison spans all countries, narrowed to the selected
+    # taxonomic groups and year range (its own picker handles the country set;
+    # conservation status is the axis being compared, so it is not applied here).
     compare_data <- reactive({
-      filter_observations(biodiversity_data, groups = filters$groups())
+      apply_year_filter(filter_observations(biodiversity_data, groups = filters$groups()))
     })
 
     # Recolour the map by conservation status or taxonomic group, keeping the
