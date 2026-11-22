@@ -1,0 +1,13 @@
+# GBIF account credentials for gbifexplorer::build_sample(method = "download").
+#
+# 1. Get a free GBIF account at https://www.gbif.org/user/profile
+# 2. Copy this file to ".Renviron" (same folder) and fill in your details.
+#    The real ".Renviron" is git-ignored, so your password is never committed.
+#
+# Better still, do NOT put your password in any file (see alternatives below /
+# in the README): pass it interactively or via a session-only environment
+# variable, especially on shared machines such as an HPC.
+#
+GBIF_USER=your_gbif_username
+GBIF_PWD=your_gbif_password
+GBIF_EMAIL=your_email@example.com

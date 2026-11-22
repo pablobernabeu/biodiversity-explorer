@@ -1,0 +1,15 @@
+.github
+.lintr
+.renvignore
+.Renviron
+.rhino
+.rscignore
+tests
+docs
+paper
+# The gbifexplorer package is installed (from GitHub) at deploy time, not
+# bundled as source.
+gbifexplorer
+# One-time data-build script is not needed at runtime; the database it
+# generates is bundled and committed instead.
+app/logic/create_database.R

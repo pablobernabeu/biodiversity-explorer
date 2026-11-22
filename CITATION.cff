@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Biodiversity Explorer: an interactive map of GBIF occurrences across the megadiverse countries"
+abstract: >-
+  An open-source R/Shiny application for exploring species occurrences across
+  the world's 17 megadiverse countries, integrating GBIF occurrence data with
+  IUCN Red List conservation status. Built on the Rhino framework with a
+  reproducible GBIF-to-SQLite data pipeline.
+type: software
+authors:
+  - family-names: Bernabeu
+    given-names: Pablo
+    email: pcbernabeu@gmail.com
+    affiliation: "University of Oxford, Department of Education"
+    orcid: "https://orcid.org/0000-0003-1083-2460"
+repository-code: "https://github.com/pablobernabeu/biodiversity-explorer"
+license: MIT
+keywords:
+  - biodiversity
+  - GBIF
+  - conservation
+  - IUCN Red List
+  - R
+  - Shiny
+  - data visualization
+  - megadiverse countries
+version: "1.0.0"
+date-released: "2026-11-01"
+references:
+  - type: database
+    title: "GBIF Occurrence Data"
+    authors:
+      - name: "GBIF.org"
+    url: "https://www.gbif.org/"
+    notes: "Occurrence records licensed CC0 1.0 and CC BY 4.0; cite the specific download/datasets used."
+  - type: database
+    title: "The IUCN Red List of Threatened Species"
+    authors:
+      - name: "IUCN"
+    url: "https://www.iucnredlist.org/"

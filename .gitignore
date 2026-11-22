@@ -1,0 +1,25 @@
+# The bundled SQLite sample (app/logic/data/biodiversity.db) IS committed so the
+# app runs straight after cloning. Rebuild it any time with:
+#   Rscript app/logic/create_database.R
+
+# R / RStudio
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+
+# GBIF credentials for the downloads method — never commit these
+.Renviron
+
+# Rhino Node tooling (regenerated on demand)
+.rhino
+
+# Local editor / assistant tooling (machine-specific launch config etc.)
+.claude/
+
+# rsconnect deploy records (account/machine-specific, regenerated on deploy)
+rsconnect/
+
+# OS cruft
+.DS_Store
+Thumbs.db

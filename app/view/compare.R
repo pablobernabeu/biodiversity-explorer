@@ -1,0 +1,159 @@
+# compare.R
+#
+# A cross-country comparison the GBIF portal does not offer: for every country,
+# how the species sampled for it split across IUCN Red List categories.
+# Countries are grouped by region (a stable, non-arbitrary ordering) and the
+# viewer can narrow to any subset. The framing is explicit that the shares
+# describe this curated sample, not true national prevalence. Shown in a modal.
+
+box::use(
+  shiny[
+    NS, moduleServer, plotOutput, renderPlot, req, reactive, selectizeInput,
+    radioButtons, tagList, div
+  ],
+  ggplot2[
+    ggplot, aes, geom_col, scale_fill_manual, scale_x_continuous,
+    scale_y_discrete, labs, theme_minimal, theme, element_text, element_blank,
+    element_line, margin, facet_grid, vars
+  ],
+  grid[unit],
+  app/logic/load_data[conservation_by_country],
+  app/logic/constants[IUCN_COLORS, IUCN_STATUS, status_label,
+                       CONTINENT_LEVELS, COUNTRY_CONTINENT, BRAND],
+)
+
+# Country-picker choices, grouped into per-region optgroups, alphabetical within.
+# Region order and country -> continent both come from the shared constants, so
+# this view and the sidebar filter group countries identically.
+COUNTRY_CHOICES <- lapply(CONTINENT_LEVELS, function(cont) {
+  sort(names(COUNTRY_CONTINENT)[COUNTRY_CONTINENT == cont])
+})
+names(COUNTRY_CHOICES) <- CONTINENT_LEVELS
+
+#' @export
+compare_ui <- function(id) {
+  ns <- NS(id)
+  tagList(
+    div(class = "section-label", "Countries to compare"),
+    selectizeInput(
+      ns("countries"),
+      label = NULL,
+      choices = COUNTRY_CHOICES,
+      selected = character(0),
+      multiple = TRUE,
+      width = "100%",
+      options = list(
+        placeholder = sprintf("All %d megadiverse countries — type to narrow",
+                              length(COUNTRY_CONTINENT)),
+        plugins = list("remove_button")
+      )
+    ),
+    div(
+      class = "compare-basis",
+      radioButtons(
+        ns("share_basis"), label = NULL, inline = TRUE, selected = "species",
+        choices = c("Share of species" = "species",
+                    "Share of observations" = "observations")
+      )
+    ),
+    plotOutput(ns("plot"), height = "auto")
+  )
+}
+
+#' @export
+compare_server <- function(id, data) {
+  moduleServer(id, function(input, output, session) {
+
+    # The occurrences in scope: the explicit country picks, or all when empty.
+    # The sidebar's taxon-group filter is already applied upstream in `data`.
+    selected_observations <- reactive({
+      observations <- data()
+      picks <- input$countries
+      if (length(picks) > 0) observations <- observations[country %in% picks]
+      observations
+    })
+
+    output$plot <- renderPlot(
+      {
+        observations <- selected_observations()
+        req(nrow(observations) > 0)
+
+        by_obs <- identical(input$share_basis, "observations")
+
+        shares <- as.data.frame(conservation_by_country(observations))
+        shares$continent <- factor(COUNTRY_CONTINENT[shares$country],
+                                   levels = CONTINENT_LEVELS)
+        shares$share <- if (by_obs) shares$observation_share else shares$species_share
+
+        # Honest denominators: label each country with the sample size behind its
+        # bar, so a share read off a single species is not mistaken for a
+        # well-sampled one.
+        denom <- if (by_obs) shares$observations_total else shares$species_total
+        count_by_country <- tapply(denom, shares$country, function(v) v[1])
+        unit_word <- if (by_obs) "obs" else "spp"
+        y_label <- function(cty) sprintf("%s  (%s %s)", cty,
+                                         count_by_country[cty], unit_word)
+
+        # Countries run alphabetically within each region (an objective order, and
+        # one that avoids implying any cross-country ranking of threat). `rev` so
+        # that A reads at the top of each facet, since ggplot draws the first
+        # factor level at the bottom.
+        shares$country <- factor(shares$country,
+                                 levels = rev(sort(unique(shares$country))))
+        shares$iucn_category <- factor(shares$iucn_category, levels = rev(IUCN_STATUS))
+
+        ggplot(shares, aes(x = share, y = country, fill = iucn_category)) +
+          geom_col(width = 0.74) +
+          facet_grid(rows = vars(continent), scales = "free_y", space = "free_y",
+                     switch = "y") +
+          scale_fill_manual(values = IUCN_COLORS, breaks = IUCN_STATUS,
+                            labels = status_label, drop = FALSE) +
+          scale_x_continuous(
+            labels = function(x) paste0(round(x * 100), "%"),
+            expand = c(0, 0)
+          ) +
+          scale_y_discrete(labels = y_label) +
+          labs(
+            title = "Conservation status of sampled species, by country",
+            subtitle = sprintf(
+              paste("Share of each country's sampled %s across IUCN Red List",
+                    "categories — grouped by region"),
+              if (by_obs) "observations" else "species"
+            ),
+            caption = paste(
+              "Curated GBIF sample with per-country quotas; each country is",
+              "labelled with its sample size (n). Shares describe this sample, not",
+              "true national prevalence — a thin segment may be a single species."
+            ),
+            x = NULL, y = NULL, fill = NULL
+          ) +
+          theme_minimal(base_size = 13) +
+          theme(
+            plot.title = element_text(face = "bold", size = 18, color = BRAND$ink),
+            plot.subtitle = element_text(size = 12, color = BRAND$muted,
+                                         margin = margin(b = 10)),
+            plot.caption = element_text(size = 9.5, color = BRAND$muted, hjust = 0,
+                                        margin = margin(t = 10)),
+            axis.text.y = element_text(color = BRAND$ink, size = 10.5),
+            axis.text.x = element_text(color = BRAND$muted),
+            strip.placement = "outside",
+            strip.text.y.left = element_text(angle = 0, hjust = 1, face = "bold",
+                                             size = 10, color = BRAND$primary_d),
+            panel.spacing.y = unit(6, "pt"),
+            panel.grid.major.y = element_blank(),
+            panel.grid.minor = element_blank(),
+            panel.grid.major.x = element_line(color = "#E7ECEA"),
+            legend.position = "bottom",
+            legend.text = element_text(size = 10),
+            legend.box.margin = margin(t = 2),
+            plot.margin = margin(10, 16, 4, 8)
+          )
+      },
+      # Keep bar thickness steady as the country set shrinks or grows.
+      height = function() {
+        n <- length(unique(selected_observations()$country))
+        max(240L, as.integer(130 + 24 * max(n, 1L)))
+      }
+    )
+  })
+}

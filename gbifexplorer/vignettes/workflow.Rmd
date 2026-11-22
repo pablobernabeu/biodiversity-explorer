@@ -1,0 +1,134 @@
+---
+title: "Exploring a curated GBIF sample with gbifexplorer"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Exploring a curated GBIF sample with gbifexplorer}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+db <- system.file("extdata", "sample.db", package = "gbifexplorer")
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  # Every data chunk depends on the bundled sample database; skip gracefully if
+  # it is somehow unavailable so the vignette (and R CMD check) never error.
+  eval = nzchar(db) && file.exists(db)
+)
+```
+
+`gbifexplorer` is the reusable engine behind the *Biodiversity Explorer* Shiny
+application. It does two things `rgbif` and the GBIF portal do not bundle
+together: it **builds a small, license-clean, reproducible occurrence sample**
+across a set of countries (`build_sample()`), and it provides **pure,
+conservation-aware analysis functions** over the result — most notably
+`conservation_by_country()`, a per-country breakdown by IUCN Red List status
+that neither `rgbif` nor gbif.org offers directly. `rgbif` remains the tool for
+raw, full-scale GBIF access; `gbifexplorer` is for a curated, teachable slice of
+it. This vignette walks the analysis side against a bundled three-country
+sample, so nothing here needs network access.
+
+## Loading a sample
+
+The package ships a small sample database (Ecuador, Madagascar and Australia)
+in `inst/extdata`. `load_occurrences()` reads it into a `data.table`:
+
+```{r}
+library(gbifexplorer)
+
+occ <- load_occurrences(db)
+dim(occ)
+sort(unique(occ$country))
+```
+
+Because the sample is small by design, everything downstream happens in memory.
+
+## Knowing what you are looking at
+
+A sample is only trustworthy if you know how it was built. `load_meta()` reads
+the build-provenance manifest written alongside the data — the extraction
+method, the year range, the curation caps and how IUCN status was resolved:
+
+```{r}
+meta <- load_meta(db)
+meta[c("build_date", "extraction_method", "year_range", "iucn_resolution")]
+```
+
+## Filtering
+
+`filter_observations()` is a pure function: any dimension left `NULL` or empty
+is simply not filtered, so it composes cleanly.
+
+```{r}
+ec_mammals <- filter_observations(occ, country = "Ecuador", groups = "Mammals")
+nrow(ec_mammals)
+length(unique(ec_mammals$scientific_name))
+```
+
+## Headline metrics
+
+`summarise_selection()` returns the counts a dashboard would display for any
+selection — observations, species, threatened species and the year span:
+
+```{r}
+summarise_selection(filter_observations(occ, country = "Madagascar"))
+```
+
+## Conservation composition by country
+
+`conservation_by_country()` is the function the GBIF portal does not give you
+directly. It cross-tabulates **species** (and observations) by country and IUCN
+category, returning per-country totals and shares — and exposing the sample
+sizes needed to read those shares honestly.
+
+```{r}
+comp <- as.data.frame(conservation_by_country(occ))
+knitr::kable(
+  head(comp[, c("country", "iucn_category", "species", "species_share")], 8),
+  digits = 2, caption = "Per-country species counts and shares (first rows)."
+)
+```
+
+From that one call you can, for example, rank the sampled countries by the share
+of their species that are threatened — remembering that these shares describe
+the curated sample, not true national prevalence:
+
+```{r}
+threatened <- c("Vulnerable", "Endangered", "Critically Endangered",
+                "Extinct in the Wild", "Extinct")
+share_threat <- tapply(seq_len(nrow(comp)), comp$country, function(i) {
+  sum(comp$species_share[i][comp$iucn_category[i] %in% threatened])
+})
+knitr::kable(
+  data.frame(country = names(share_threat),
+             threatened_share = round(unname(share_threat), 2)),
+  caption = "Share of each country's *sampled* species that are threatened."
+)
+```
+
+## Exporting
+
+The analysis functions return plain data frames, so exporting is just
+`data.table::fwrite()` (or `write.csv()`):
+
+```{r, eval = FALSE}
+data.table::fwrite(filter_observations(occ, country = "Ecuador"), "ecuador.csv")
+```
+
+## Building your own sample
+
+Everything above runs against the bundled sample. To build a fresh one from
+GBIF — which needs network access and, for the DOI-minting `download` method, a
+free GBIF account — call `build_sample()` (not run here):
+
+```{r, eval = FALSE}
+build_sample(
+  "my_sample.db",
+  countries = megadiverse_countries()[1:2],
+  years = 2020:2021
+)
+```
+
+See `?build_sample` for the two extraction methods (`search` and `download`) and
+the curation options.

@@ -1,0 +1,10 @@
+linters:
+  linters_with_defaults(
+    defaults = box.linters::rhino_default_linters,
+    line_length_linter = line_length_linter(100),
+    # Allow UPPER_SNAKE_CASE for module-level constants (e.g. IUCN_COLORS),
+    # alongside the default snake_case for ordinary variables and functions.
+    object_name_linter = object_name_linter(
+      styles = c("snake_case", "SNAKE_CASE", "symbols")
+    )
+  )
