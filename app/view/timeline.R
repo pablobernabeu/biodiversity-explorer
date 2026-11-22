@@ -77,6 +77,22 @@ timeline_server <- function(id, filtered, focused) {
           panel.grid.major.y = element_line(color = "#E7ECEA"),
           plot.margin = margin(10, 16, 6, 10)
         )
+    }, alt = function() {
+      data <- filtered()
+      focus <- focused()
+      has_focus <- !is.null(focus) && nzchar(focus)
+      if (has_focus) data <- data[display_name == focus]
+      if (nrow(data) == 0) {
+        return("Observation timeline: no observations to chart for this selection.")
+      }
+      counts <- data[, .(observations = .N), by = year]
+      peak <- counts[which.max(observations)]
+      sprintf(
+        "Bar chart of observations per year from %d to %d%s. Peak of %d in %d; %s in total.",
+        min(data$year), max(data$year),
+        if (has_focus) paste0(" for ", focus) else " for the current selection",
+        peak$observations, peak$year, format(nrow(data), big.mark = ",")
+      )
     })
   })
 }

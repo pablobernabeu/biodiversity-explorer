@@ -117,13 +117,14 @@ compare_server <- function(id, data) {
             title = "Conservation status of sampled species, by country",
             subtitle = sprintf(
               paste("Share of each country's sampled %s across IUCN Red List",
-                    "categories — grouped by region"),
+                    "categories, by region"),
               if (by_obs) "observations" else "species"
             ),
-            caption = paste(
-              "Curated GBIF sample with per-country quotas; each country is",
-              "labelled with its sample size (n). Shares describe this sample, not",
-              "true national prevalence — a thin segment may be a single species."
+            caption = paste0(
+              "Curated GBIF sample with per-country quotas; each country is ",
+              "labelled with its sample size (n).\n",
+              "Shares describe this sample, not true national prevalence ",
+              "(a thin segment may be a single species)."
             ),
             x = NULL, y = NULL, fill = NULL
           ) +
@@ -153,6 +154,22 @@ compare_server <- function(id, data) {
       height = function() {
         n <- length(unique(selected_observations()$country))
         max(240L, as.integer(130 + 24 * max(n, 1L)))
+      },
+      alt = function() {
+        observations <- selected_observations()
+        if (nrow(observations) == 0) {
+          return("Cross-country conservation comparison: no data for this selection.")
+        }
+        n <- length(unique(observations$country))
+        by_obs <- identical(input$share_basis, "observations")
+        sprintf(
+          paste(
+            "Stacked bar chart comparing %d megadiverse countries by the share of",
+            "each country's sampled %s across IUCN Red List categories, grouped by",
+            "region. The Browse observations table lists the underlying records."
+          ),
+          n, if (by_obs) "observations" else "species"
+        )
       }
     )
   })

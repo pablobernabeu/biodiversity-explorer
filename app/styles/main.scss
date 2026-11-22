@@ -13,7 +13,7 @@
   --bio-primary-d: #0A5C4C;
   --bio-accent:    #E8A33D;
   --bio-ink:       #1F2A37;
-  --bio-muted:     #6B7A87;
+  --bio-muted:     #5C6B77;
   --bio-paper:     #F7F9F8;
   --bio-panel:     rgba(255, 255, 255, 0.82);
   --bio-panel-solid: #FFFFFF;
@@ -116,6 +116,12 @@ body.controls-hidden .leaflet-top.leaflet-left { left: 52px; }
 @media (prefers-reduced-motion: reduce) {
   .leaflet-overlay-pane path.bio-ping,
   .leaflet-overlay-pane path.bio-radar { animation: none; }
+  .sidebar,
+  .focus-card { animation: none; }
+  .btn-bio:hover,
+  .btn-bio:active,
+  .btn-ghost:hover,
+  .sidebar-toggle:hover { transform: none; }
 }
 
 // ---- Accessibility utilities ------------------------------------------------
@@ -708,6 +714,18 @@ body.controls-hidden .sidebar-toggle {
 .modal-body .selectize-control { margin-bottom: 12px; }
 .modal-body .selectize-input { max-height: 84px; overflow-y: auto; }
 
+// Style the modal Close button in the app's ghost-button language rather than
+// leaving it as stock Bootstrap.
+.modal-footer .btn-default {
+  border: 1px solid var(--bio-border);
+  background: var(--bio-panel-solid);
+  color: var(--bio-ink);
+  font-weight: 600;
+  border-radius: var(--bio-radius-sm);
+  padding: 7px 16px;
+}
+.modal-footer .btn-default:hover { background: var(--bio-paper); }
+
 // Species / observations basis toggle in the comparison modal.
 .compare-basis {
   margin: -4px 0 10px;
@@ -845,7 +863,7 @@ body.controls-hidden .sidebar-toggle {
   .brand { margin-bottom: 13px; }
   .brand__logo { width: 40px; height: 40px; }
   .section-label { margin: 12px 0 6px; }
-  .hint { display: none; }
+  .hint { font-size: 0.72rem; margin-top: 2px; }
   .stat { padding: 11px 14px; }
   .stat__value { font-size: 1.5rem; }
   .btn-bio { margin-top: 10px; padding: 9px 16px; }
@@ -863,5 +881,6 @@ body.controls-hidden .sidebar-toggle {
   .stat { padding: 8px 12px; }
   .stat__value { font-size: 1.28rem; }
   .stat__label { font-size: 0.66rem; }
+  .hint { display: none; }
   .btn-bio { margin-top: 8px; padding: 8px 14px; font-size: 0.86rem; }
 }

@@ -131,18 +131,21 @@ stopifnot(setequal(names(COUNTRY_META), names(COUNTRY_CONTINENT)))
 # ---- Taxonomic groups ------------------------------------------------------
 
 # A distinct, legible colour per high-level group, used when colouring the map
-# by taxon rather than by conservation status.
+# by taxon rather than by conservation status. Groups are separated in lightness
+# as well as hue (e.g. dark Reptiles vs light Plants, bright Birds vs navy Fish)
+# so adjacent dots stay distinguishable for colour-blind viewers; the legend
+# always pairs each colour with its group name.
 #' @export
 TAXON_COLORS <- c(
   "Birds"      = "#3B7DD8",
   "Mammals"    = "#B5651D",
-  "Reptiles"   = "#5BA84F",
+  "Reptiles"   = "#2E7D32",
   "Amphibians" = "#16A0A0",
-  "Fish"       = "#2C6FA6",
+  "Fish"       = "#1E4E79",
   "Insects"    = "#D98C2B",
   "Arachnids"  = "#8A6D3B",
   "Molluscs"   = "#9C6FB0",
-  "Plants"     = "#4E944F",
+  "Plants"     = "#9CCC65",
   "Fungi"      = "#C0556B",
   "Other"      = "#8895A0"
 )

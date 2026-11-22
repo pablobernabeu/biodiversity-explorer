@@ -65,7 +65,7 @@ font_links <- tags$head(
 brand <- function() {
   div(
     class = "brand",
-    tags$img(src = "static/favicon.ico", class = "brand__logo", alt = "logo"),
+    tags$img(src = "static/favicon.ico", class = "brand__logo", alt = ""),
     div(
       div(class = "brand__title", "Biodiversity Explorer"),
       div(class = "brand__subtitle", "The 17 megadiverse countries")
@@ -223,7 +223,7 @@ about_modal <- function(ns) {
           "(never redistributed) and credited to their authors; most carry ",
           "a CC BY-NC 4.0 licence."
         ))),
-        tags$li(HTML("<b>Basemaps —</b> © OpenStreetMap contributors, © CARTO."))
+        tags$li(HTML("<b>Basemaps —</b> © Esri and © OpenStreetMap contributors."))
       ),
       tags$h5("Permitted use"),
       tags$p(HTML(paste0(
@@ -249,7 +249,7 @@ about_modal <- function(ns) {
             type = "button", class = "btn-ghost",
             `aria-label` = "Copy BibTeX citation to clipboard",
             onclick = sprintf(COPY_BIB_JS, bib_id),
-            icon("copy"), tags$span(class = "btn-label", "Copy BibTeX")
+            icon("copy"), tags$span(class = "btn-label", `aria-live` = "polite", "Copy BibTeX")
           ),
           downloadButton(
             ns("download_bib"), "Download .bib",
@@ -301,8 +301,12 @@ ui <- function(id) {
       tags$button(
         class = "sidebar-toggle", type = "button",
         `aria-label` = "Show or hide the controls panel",
+        `aria-expanded` = "true", `aria-controls` = "controls",
         title = "Show / hide controls",
-        onclick = "document.body.classList.toggle('controls-hidden')",
+        onclick = paste0(
+          "var hidden = document.body.classList.toggle('controls-hidden');",
+          "this.setAttribute('aria-expanded', String(!hidden));"
+        ),
         icon("angles-left")
       ),
       tags$section(
@@ -343,7 +347,7 @@ ui <- function(id) {
               "t.textContent='Copied!';",
               "setTimeout(function(el,lbl){el.textContent=lbl;},1400,t,o);"
             ),
-            icon("link"), tags$span(class = "btn-label", "Copy link")
+            icon("link"), tags$span(class = "btn-label", `aria-live` = "polite", "Copy link")
           )
         ),
         div(
@@ -439,7 +443,7 @@ server <- function(id) {
     observeEvent(input$compare_countries, {
       showModal(modalDialog(
         compare_ui(ns("compare")),
-        size = "l",
+        size = "xl",
         easyClose = TRUE,
         footer = modalButton("Close")
       ))

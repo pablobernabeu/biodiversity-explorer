@@ -12,3 +12,11 @@ window.addEventListener('resize', function () {
     }
   });
 });
+
+// When a Bootstrap modal finishes opening, fire a resize so any Shiny
+// plotOutput inside it re-measures against the now-final modal width. Without
+// this, a plot first drawn while the modal was still sizing can render wider
+// than the modal body and clip at its right edge (e.g. the comparison chart).
+document.addEventListener('shown.bs.modal', function () {
+  window.dispatchEvent(new Event('resize'));
+});

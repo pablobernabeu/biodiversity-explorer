@@ -38,7 +38,7 @@ filters_ui <- function(id, data) {
   tagList(
     selectInput(
       ns("country"),
-      label = "Region",
+      label = "Country",
       choices = country_choices_by_region(countries),
       selected = default_country,
       width = "100%"
@@ -69,7 +69,10 @@ filters_ui <- function(id, data) {
     ),
     div(
       class = "hint",
-      "Pick a species to highlight it on the map and unlock its timeline."
+      paste(
+        "Focus a species to highlight it on the map and narrow the timeline to",
+        "it. Dot colour shows IUCN Red List status (see the legend, lower right)."
+      )
     )
   )
 }
