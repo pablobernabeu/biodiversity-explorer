@@ -2,8 +2,9 @@
 #'
 #' A named list mapping a friendly group name to one or more GBIF backbone taxon
 #' keys. Reptiles are assembled from the separate Squamata / Testudines /
-#' Crocodylia classes. Pass your own list to [build_sample()] to sample other
-#' taxa.
+#' Crocodylia classes, and Fish from the ray-finned (Actinopterygii) and
+#' cartilaginous (Chondrichthyes) classes. Pass your own list to [build_sample()]
+#' to sample other taxa.
 #'
 #' @return A named list of integer taxon keys.
 #' @examples
@@ -15,6 +16,7 @@ default_taxa <- function() {
     Mammals    = 359L,
     Reptiles   = c(11592253L, 11418114L, 11493978L),
     Amphibians = 131L,
+    Fish       = c(204L, 121L),
     Insects    = 216L,
     Plants     = 6L
   )
