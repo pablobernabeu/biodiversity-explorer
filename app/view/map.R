@@ -10,7 +10,7 @@ box::use(
   shiny[NS, moduleServer, observe, req, reactive],
   leaflet[
     leaflet, leafletOutput, renderLeaflet, leafletProxy, addProviderTiles,
-    providers, addCircleMarkers, clearGroup, setView, flyToBounds,
+    providers, addCircleMarkers, clearGroup, setView, flyToBounds, fitBounds,
     addLayersControl, layersControlOptions, pathOptions
   ],
   app/logic/constants[
@@ -89,7 +89,8 @@ marker_colors <- function(rows, mode) {
 
 #' @export
 map_server <- function(id, filtered, focused, selected_country,
-                       color_by = reactive("status")) {
+                       color_by = reactive("status"),
+                       reduced_motion = reactive(FALSE)) {
   moduleServer(id, function(input, output, session) {
 
     # Base map: rendered once, recentres whenever the country changes.
@@ -172,10 +173,15 @@ map_server <- function(id, filtered, focused, selected_country,
             popup = build_popups(spot)
           )
         if (nrow(spot) >= 1) {
-          proxy |> flyToBounds(
-            lng1 = min(spot$longitude), lat1 = min(spot$latitude),
-            lng2 = max(spot$longitude), lat2 = max(spot$latitude)
-          )
+          b <- list(lng1 = min(spot$longitude), lat1 = min(spot$latitude),
+                    lng2 = max(spot$longitude), lat2 = max(spot$latitude))
+          # Honour prefers-reduced-motion: jump to the species instead of the
+          # animated fly, which is a large, involuntary viewport motion.
+          if (isTRUE(reduced_motion())) {
+            proxy |> fitBounds(b$lng1, b$lat1, b$lng2, b$lat2)
+          } else {
+            proxy |> flyToBounds(b$lng1, b$lat1, b$lng2, b$lat2)
+          }
         }
       }
     })

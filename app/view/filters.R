@@ -8,8 +8,8 @@
 box::use(
   shiny[
     NS, moduleServer, tagList, div, reactive, reactiveVal, observe, observeEvent,
-    isolate, selectInput, selectizeInput, updateSelectInput, updateSelectizeInput,
-    parseQueryString, req
+    isolate, selectInput, selectizeInput, sliderInput, updateSelectInput,
+    updateSelectizeInput, parseQueryString, req
   ],
   app/logic/constants[IUCN_STATUS, CONTINENT_LEVELS, COUNTRY_CONTINENT],
   app/logic/load_data[filter_observations],
@@ -32,6 +32,7 @@ filters_ui <- function(id, data) {
   countries <- sort(unique(data$country))
   # Default to Madagascar: a compact island with a vivid conservation story.
   default_country <- if ("Madagascar" %in% countries) "Madagascar" else countries[1]
+  year_range <- range(data$year)
 
   # Real <label>s (not decorative divs) so every control has a programmatic name
   # for screen readers; styled to read like the old section labels.
@@ -58,6 +59,13 @@ filters_ui <- function(id, data) {
       multiple = TRUE,
       width = "100%",
       options = list(placeholder = "All statuses")
+    ),
+    sliderInput(
+      ns("years"),
+      label = "Years",
+      min = year_range[1], max = year_range[2],
+      value = year_range, step = 1, sep = "",
+      width = "100%"
     ),
     selectizeInput(
       ns("species"),
@@ -102,6 +110,7 @@ filters_server <- function(id, data) {
     selected_country <- reactive(req(input$country))
     selected_groups  <- reactive(input$groups)
     selected_status  <- reactive(input$status)
+    selected_years   <- reactive(input$years)
     selected_species <- reactive(input$species)
 
     # When the country changes, offer only the groups and statuses that occur
@@ -157,6 +166,7 @@ filters_server <- function(id, data) {
       country = selected_country,
       groups  = selected_groups,
       status  = selected_status,
+      years   = selected_years,
       species = selected_species
     )
   })

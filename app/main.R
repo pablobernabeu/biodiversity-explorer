@@ -286,6 +286,16 @@ ui <- function(id) {
     theme = app_theme(),
     title = "Biodiversity Explorer — Megadiverse Countries",
     font_links,
+    tags$script(HTML(sprintf(
+      paste0(
+        "$(document).on('shiny:connected', function() {",
+        "if (window.matchMedia) {",
+        "Shiny.setInputValue('%s', ",
+        "window.matchMedia('(prefers-reduced-motion: reduce)').matches);",
+        "}});"
+      ),
+      ns("reduced_motion")
+    ))),
     tags$a(href = "#controls", class = "skip-link", "Skip to controls"),
     div(class = "map-canvas", role = "region",
         `aria-label` = "Map of species occurrences",
@@ -361,7 +371,32 @@ ui <- function(id) {
       ),
       detail_ui(ns("detail")),
       legend_panel(ns)
-    )
+    ),
+    div(
+      id = "welcome-card", class = "welcome-card glass",
+      div(class = "welcome-card__title", "Welcome"),
+      tags$p(
+        paste(
+          "Explore species occurrences across the 17 megadiverse countries.",
+          "Pick a country, filter by taxonomic group, conservation status or",
+          "years, or focus a single species. Dot colour shows IUCN Red List",
+          "status (legend, lower right), where you can also recolour the map by",
+          "taxonomic group."
+        )
+      ),
+      tags$button(
+        type = "button", class = "btn-bio welcome-card__dismiss",
+        onclick = paste0(
+          "document.getElementById('welcome-card').style.display='none';",
+          "try{localStorage.setItem('bioxWelcomeDismissed','1')}catch(e){}"
+        ),
+        "Got it"
+      )
+    ),
+    tags$script(HTML(paste0(
+      "try{if(localStorage.getItem('bioxWelcomeDismissed')){",
+      "document.getElementById('welcome-card').style.display='none';}}catch(e){}"
+    )))
   )
 }
 
@@ -377,12 +412,17 @@ server <- function(id) {
     # The map and summary react to country + group + status (all matching
     # species); the species selector then focuses one of them.
     filtered <- reactive({
-      filter_observations(
+      out <- filter_observations(
         biodiversity_data,
         country = filters$country(),
         groups  = filters$groups(),
         status  = filters$status()
       )
+      yr <- filters$years()
+      if (!is.null(yr) && length(yr) == 2) {
+        out <- out[year >= yr[1] & year <= yr[2]]
+      }
+      out
     })
 
     # The country comparison spans all countries, optionally narrowed to the
@@ -394,6 +434,10 @@ server <- function(id) {
     # Recolour the map by conservation status or taxonomic group, keeping the
     # legend in step with the active mode.
     color_by <- reactive(if (is.null(input$color_by)) "status" else input$color_by)
+
+    # Whether the viewer prefers reduced motion (set from the client on connect);
+    # used to replace the animated map fly-to with an instant jump.
+    reduced_motion <- reactive(isTRUE(input$reduced_motion))
     output$legend <- renderUI({
       if (identical(color_by(), "taxon")) {
         present <- intersect(names(TAXON_COLORS), unique(biodiversity_data$taxon_group))
@@ -404,7 +448,8 @@ server <- function(id) {
       }
     })
 
-    map_server("map", filtered, filters$species, filters$country, color_by)
+    map_server("map", filtered, filters$species, filters$country, color_by,
+               reduced_motion)
     summary_server("summary", filtered)
     detail_server("detail", biodiversity_data, filters$species, filters$country)
     timeline_server("timeline", filtered, filters$species)

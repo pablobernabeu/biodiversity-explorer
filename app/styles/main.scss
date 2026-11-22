@@ -117,7 +117,8 @@ body.controls-hidden .leaflet-top.leaflet-left { left: 52px; }
   .leaflet-overlay-pane path.bio-ping,
   .leaflet-overlay-pane path.bio-radar { animation: none; }
   .sidebar,
-  .focus-card { animation: none; }
+  .focus-card,
+  .welcome-card { animation: none; }
   .btn-bio:hover,
   .btn-bio:active,
   .btn-ghost:hover,
@@ -540,6 +541,13 @@ body.controls-hidden .sidebar-toggle {
 
 .form-label { font-weight: 600; font-size: 0.85rem; color: var(--bio-ink); }
 
+// Year range slider (ionRangeSlider), tinted to the brand palette.
+.irs--shiny {
+  .irs-bar { background: var(--bio-primary); border-color: var(--bio-primary); }
+  .irs-from, .irs-to, .irs-single { background: var(--bio-primary); }
+  .irs-min, .irs-max, .irs-grid-text { color: var(--bio-muted); }
+}
+
 .hint {
   font-weight: 400;
   font-size: 0.78rem;
@@ -829,6 +837,37 @@ body.controls-hidden .sidebar-toggle {
 @keyframes rise {
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
+}
+
+// ---- First-run welcome card -------------------------------------------------
+
+.welcome-card {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  width: 420px;
+  max-width: calc(100vw - 32px);
+  padding: 18px 20px 16px;
+  animation: rise 0.45s ease;
+
+  &__title {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--bio-primary-d);
+    margin-bottom: 6px;
+  }
+
+  p {
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--bio-ink);
+    margin: 0 0 14px;
+  }
+
+  &__dismiss { width: auto; padding: 7px 20px; margin: 0; }
 }
 
 // ---- Responsive -------------------------------------------------------------
