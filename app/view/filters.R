@@ -9,7 +9,7 @@ box::use(
   shiny[
     NS, moduleServer, tagList, div, reactive, reactiveVal, observe, observeEvent,
     isolate, selectInput, selectizeInput, sliderInput, updateSelectInput,
-    updateSelectizeInput, parseQueryString, req
+    updateSelectizeInput, updateSliderInput, parseQueryString, req
   ],
   app/logic/constants[IUCN_STATUS, CONTINENT_LEVELS, COUNTRY_CONTINENT],
   app/logic/load_data[filter_observations],
@@ -105,6 +105,19 @@ filters_server <- function(id, data) {
     }
     if (!identical(default_country, target_country)) {
       updateSelectInput(session, "country", selected = target_country)
+    }
+
+    # Restore a saved year range (?years=from,to) when it is well-formed and
+    # within the data's bounds; the slider otherwise keeps its full-range
+    # default. Years are independent of the country, so they restore directly
+    # here rather than through the choice-pruning observer below.
+    if (!is.null(saved$years)) {
+      yrs <- suppressWarnings(as.integer(split_csv(saved$years)))
+      year_bounds <- range(data$year)
+      if (length(yrs) == 2 && all(!is.na(yrs)) && yrs[1] <= yrs[2] &&
+          yrs[1] >= year_bounds[1] && yrs[2] <= year_bounds[2]) {
+        updateSliderInput(session, "years", value = yrs)
+      }
     }
 
     selected_country <- reactive(req(input$country))

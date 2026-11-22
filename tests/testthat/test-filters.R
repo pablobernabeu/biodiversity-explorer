@@ -22,5 +22,8 @@ test_that("filters_server exposes the active selections as reactives", {
 
     session$setInputs(groups = "Birds")
     expect_equal(session$returned$groups(), "Birds")
+
+    session$setInputs(years = c(2018L, 2020L))
+    expect_equal(session$returned$years(), c(2018L, 2020L))
   })
 })

@@ -458,6 +458,7 @@ server <- function(id) {
 
     # Reflect the current selection in the URL so any view is shareable and
     # bookmarkable; the filters module restores this state on load.
+    year_full <- range(biodiversity_data$year)
     observe({
       parts <- c(
         country = filters$country(),
@@ -465,6 +466,13 @@ server <- function(id) {
         status  = paste(filters$status(), collapse = ","),
         species = filters$species()
       )
+      # Only carry the year range in the link when it has actually been
+      # narrowed, so a default view still produces a short, clean URL.
+      yr <- filters$years()
+      if (!is.null(yr) && length(yr) == 2 &&
+          !(yr[1] == year_full[1] && yr[2] == year_full[2])) {
+        parts <- c(parts, years = paste(yr, collapse = ","))
+      }
       parts <- parts[!is.na(parts) & nzchar(parts)]
       query <- if (length(parts)) {
         paste0("?", paste0(names(parts), "=",
@@ -539,8 +547,9 @@ server <- function(id) {
           "# Conservation status: IUCN Red List (https://www.iucnredlist.org/).",
           paste("# Photos referenced by URL only (image_url); see image_license",
                 "/ image_creator for attribution."),
-          sprintf("# Selection: country=%s; groups=%s; status=%s; rows=%d",
-                  filters$country(), groups, status, nrow(selection))
+          sprintf("# Selection: country=%s; groups=%s; status=%s; years=%s; rows=%d",
+                  filters$country(), groups, status,
+                  paste(filters$years(), collapse = "-"), nrow(selection))
         )
         if (!is.null(app_meta)) {
           header <- c(
