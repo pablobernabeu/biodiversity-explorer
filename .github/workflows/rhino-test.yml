@@ -13,7 +13,9 @@ permissions:
 jobs:
   main:
     name: Run linters and tests
-    runs-on: ubuntu-22.04
+    # Posit Package Manager has Ubuntu 24.04 binaries of the locked terra, but
+    # Ubuntu 22.04's GDAL is too old to build it from source.
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repo
         uses: actions/checkout@v4

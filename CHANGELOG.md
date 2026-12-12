@@ -73,6 +73,9 @@ follow semantic versioning.
   widget already resizes the map.
 - CI installs the GDAL, GEOS, PROJ and udunits system libraries, which `sf` and
   `terra` (both pulled in by `leaflet`) load at run time.
+- CI runs on Ubuntu 24.04, where Posit Package Manager serves a prebuilt binary
+  of the locked `terra` (1.9-34). That version no longer compiles against
+  Ubuntu 22.04's GDAL 3.4.
 - The Cypress end-to-end spec matches the current interface.
 - Re-snapshotted `renv.lock` against R 4.6.1 so that `renv::restore()`
   reproduces the environment from a clean clone. The lockfile previously targeted
