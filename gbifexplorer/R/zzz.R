@@ -7,5 +7,6 @@ utils::globalVariables(c(
   "taxon_family", "display_name", "vernacular_name", "image_url",
   "image_creator", "image_license", "species_key", "occurrence_license",
   "dataset_key", "n", "is_threatened", "priority", "total", "species",
-  "proportion"
+  "proportion", "observations", "species_total", "observations_total",
+  "species_share", "observation_share"
 ))

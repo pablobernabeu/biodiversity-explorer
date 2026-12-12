@@ -11,8 +11,11 @@ A character vector of status labels, in order of increasing risk.
 }
 \description{
 Conservation-status labels ordered from least to most at risk, followed by
-the two "no assessment" categories. Records that GBIF does not annotate are
-labelled "Not Evaluated".
+the "no assessment" categories. The last two are deliberately distinct:
+\code{"Not Evaluated"} is IUCN's formal NE category (a species GBIF explicitly
+reports as not yet assessed), whereas \code{"Not assessed"} means GBIF carries no
+IUCN category for the species at all -- an honest "we don't know" rather than
+a claimed assessment. See \code{\link[=build_sample]{build_sample()}}'s per-species resolution.
 }
 \examples{
 iucn_status_levels()

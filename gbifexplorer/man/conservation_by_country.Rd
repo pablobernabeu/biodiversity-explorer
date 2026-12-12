@@ -11,13 +11,18 @@ conservation_by_country(data)
 }
 \value{
 A \code{data.table} with one row per country/status, containing \code{species}
-(distinct species count) and \code{proportion} (share of the country's species).
+and \code{observations} counts, the per-country \code{species_total} and
+\code{observations_total}, and the corresponding \code{species_share} and
+\code{observation_share}. \code{proportion} is retained as an alias of
+\code{species_share} for backward compatibility.
 }
 \description{
-Cross-tabulates species (not observations) by country and IUCN status,
-returning the share of each country's species in each status. This supports
+Cross-tabulates both species and observations by country and IUCN status,
+returning each country's per-status counts, totals and shares. This supports
 comparisons that the GBIF portal does not offer directly -- for example,
-which countries carry the highest proportion of threatened species.
+which countries carry the highest proportion of threatened species -- while
+exposing the sample sizes needed to read those shares honestly (a "4\%" from
+one species is not a "4\%" from thirty).
 }
 \examples{
 \dontrun{

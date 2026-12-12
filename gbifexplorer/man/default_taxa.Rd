@@ -12,8 +12,9 @@ A named list of integer taxon keys.
 \description{
 A named list mapping a friendly group name to one or more GBIF backbone taxon
 keys. Reptiles are assembled from the separate Squamata / Testudines /
-Crocodylia classes. Pass your own list to \code{\link[=build_sample]{build_sample()}} to sample other
-taxa.
+Crocodylia classes, and Fish from the ray-finned fishes (Actinopterygii) and
+the sharks and rays (Elasmobranchii). Chimaeras (Holocephali) are not
+included. Pass your own list to \code{\link[=build_sample]{build_sample()}} to sample other taxa.
 }
 \examples{
 default_taxa()

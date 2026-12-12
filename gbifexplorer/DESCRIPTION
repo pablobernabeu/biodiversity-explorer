@@ -1,9 +1,10 @@
 Package: gbifexplorer
 Title: Build and Explore Curated GBIF Biodiversity Samples
-Version: 0.2.0
+Version: 0.3.0
 Authors@R:
     person("Pablo", "Bernabeu", email = "pcbernabeu@gmail.com",
-           role = c("aut", "cre"))
+           role = c("aut", "cre"),
+           comment = c(ORCID = "0000-0003-1083-2460"))
 Description: Tools to build small, balanced, openly licensed samples of species
     occurrence records from the Global Biodiversity Information Facility (GBIF),
     annotated with IUCN Red List conservation status, and to filter and
@@ -30,4 +31,5 @@ Suggests:
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 URL: https://github.com/pablobernabeu/biodiversity-explorer
-Config/roxygen2/version: 8.0.0
+BugReports: https://github.com/pablobernabeu/biodiversity-explorer/issues
+Config/roxygen2/version: 8.1.2

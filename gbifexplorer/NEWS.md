@@ -1,3 +1,13 @@
+# gbifexplorer 0.3.0
+
+* `default_taxa()` adds a Fish group, made up of the ray-finned fishes
+  (Actinopterygii) and the sharks and rays (Elasmobranchii), so samples built
+  with the defaults now span seven taxonomic groups. Chimaeras (Holocephali)
+  are not included.
+* `load_meta()` now has a help page, and the documentation of
+  `conservation_by_country()` and `iucn_status_levels()` matches their current
+  output.
+
 # gbifexplorer 0.2.0
 
 * `build_sample()` now resolves each species' IUCN Red List category from GBIF's

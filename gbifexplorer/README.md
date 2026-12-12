@@ -39,9 +39,10 @@ build_sample(
 )
 ```
 
-Defaults reproduce the bundled app dataset: the
+The defaults cover the
 [17 megadiverse countries](https://en.wikipedia.org/wiki/Megadiverse_countries)
-(`megadiverse_countries()`) across six taxonomic groups (`default_taxa()`).
+(`megadiverse_countries()`) across seven taxonomic groups (`default_taxa()`).
+The app's committed database predates the Fish group, so it has six.
 Every knob — countries, taxa, years, licences, per-species and per-country caps
 — is a parameter.
 

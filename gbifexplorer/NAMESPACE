@@ -11,5 +11,7 @@ export(megadiverse_countries)
 export(summarise_selection)
 export(threatened_statuses)
 export(validate_sample)
-importFrom(data.table,":=")
-importFrom(data.table,as.data.table)
+importFrom(data.table,
+  ":=",
+  as.data.table
+)
