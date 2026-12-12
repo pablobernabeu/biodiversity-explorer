@@ -1,32 +1,44 @@
 // =============================================================================
 //  Biodiversity Explorer -- application styles
-//
 //  bslib supplies the Bootstrap-level theme (colours, fonts, cards, value
 //  boxes). This sheet adds the app-specific layout: a full-bleed map canvas
 //  with floating, frosted-glass panels.
 // =============================================================================
 
+// Stylelint exceptions for this sheet:
+// - color-function-notation, alpha-value-notation: rhino compiles this sheet
+//   with LibSass (rhino.yml `sass: r`), which rejects the CSS Color 4
+//   `rgb(r g b / a)` syntax that these rules require.
+// - selector-class-pattern: classes follow BEM (`block__element--modifier`),
+//   and `.irs--shiny` comes from Shiny's ion.rangeSlider.
+// - no-descending-specificity: the flagged pairs style the same element type
+//   in different containers, or are `.img-broken` state overrides that win on
+//   specificity regardless of order.
+// stylelint-disable color-function-notation, alpha-value-notation
+// stylelint-disable selector-class-pattern, no-descending-specificity
+
 // ---- Design tokens (mirrors app/logic/constants.R::BRAND) -------------------
 
 :root {
-  --bio-primary:   #0E7C66;
-  --bio-primary-d: #0A5C4C;
-  --bio-accent:    #E8A33D;
-  --bio-ink:       #1F2A37;
-  --bio-muted:     #5C6B77;
-  --bio-paper:     #F7F9F8;
-  --bio-panel:     rgba(255, 255, 255, 0.82);
-  --bio-panel-solid: #FFFFFF;
-  --bio-border:    rgba(31, 42, 55, 0.10);
-  --bio-shadow:    0 10px 30px rgba(16, 42, 36, 0.16);
+  --bio-primary: #0e7c66;
+  --bio-primary-d: #0a5c4c;
+  --bio-accent: #e8a33d;
+  --bio-ink: #1f2a37;
+  --bio-muted: #5c6b77;
+  --bio-paper: #f7f9f8;
+  --bio-panel: rgba(255, 255, 255, 0.82);
+  --bio-panel-solid: #fff;
+  --bio-border: rgba(31, 42, 55, 0.1);
+  --bio-shadow: 0 10px 30px rgba(16, 42, 36, 0.16);
   --bio-shadow-sm: 0 4px 14px rgba(16, 42, 36, 0.12);
-  --bio-radius:    18px;
+  --bio-radius: 18px;
   --bio-radius-sm: 12px;
 }
 
 // ---- Base -------------------------------------------------------------------
 
-html, body {
+html,
+body {
   height: 100%;
   margin: 0;
   padding: 0;
@@ -91,14 +103,22 @@ body.controls-hidden .leaflet-top.leaflet-left { left: 52px; }
 }
 
 @keyframes bio-ping {
-  0%, 100% { transform: scale(0.82); fill-opacity: 0.5; }
-  50%      { transform: scale(1.14); fill-opacity: 0.9; }
+  0%,
+  100% {
+    transform: scale(0.82);
+    fill-opacity: 0.5;
+  }
+
+  50% {
+    transform: scale(1.14);
+    fill-opacity: 0.9;
+  }
 }
 
-.leaflet-overlay-pane path.bio-ping:nth-child(2n)   { animation-delay: -0.6s; }
-.leaflet-overlay-pane path.bio-ping:nth-child(3n)   { animation-delay: -1.3s; }
+.leaflet-overlay-pane path.bio-ping:nth-child(2n) { animation-delay: -0.6s; }
+.leaflet-overlay-pane path.bio-ping:nth-child(3n) { animation-delay: -1.3s; }
 .leaflet-overlay-pane path.bio-ping:nth-child(3n+1) { animation-delay: -1.9s; }
-.leaflet-overlay-pane path.bio-ping:nth-child(5n)   { animation-delay: -2.6s; }
+.leaflet-overlay-pane path.bio-ping:nth-child(5n) { animation-delay: -2.6s; }
 
 // A single expanding ring that pings outward from the focused species.
 .leaflet-overlay-pane path.bio-radar {
@@ -109,16 +129,25 @@ body.controls-hidden .leaflet-top.leaflet-left { left: 52px; }
 }
 
 @keyframes bio-radar {
-  0%   { transform: scale(0.5); stroke-opacity: 0.85; }
-  100% { transform: scale(2.9); stroke-opacity: 0; }
+  0% {
+    transform: scale(0.5);
+    stroke-opacity: 0.85;
+  }
+
+  100% {
+    transform: scale(2.9);
+    stroke-opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .leaflet-overlay-pane path.bio-ping,
   .leaflet-overlay-pane path.bio-radar { animation: none; }
+
   .sidebar,
   .focus-card,
   .welcome-card { animation: none; }
+
   .btn-bio:hover,
   .btn-bio:active,
   .btn-ghost:hover,
@@ -144,7 +173,11 @@ body.controls-hidden .leaflet-top.leaflet-left { left: 52px; }
   transition: top 0.16s ease;
 
   &:focus,
-  &:focus-visible { top: 12px; color: #fff; outline: 2px solid #fff; }
+  &:focus-visible {
+    top: 12px;
+    color: #fff;
+    outline: 2px solid #fff;
+  }
 }
 
 // Available to screen readers, invisible on screen (WCAG-standard clip pattern).
@@ -183,6 +216,9 @@ body.controls-hidden .leaflet-top.leaflet-left { left: 52px; }
 .glass {
   background: var(--bio-panel);
   backdrop-filter: blur(14px) saturate(140%);
+
+  // Safari before 18 only supports the prefixed property.
+  // stylelint-disable-next-line property-no-vendor-prefix
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   border: 1px solid var(--bio-border);
   border-radius: var(--bio-radius);
@@ -204,13 +240,18 @@ body.controls-hidden .leaflet-top.leaflet-left { left: 52px; }
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: var(--bio-border) transparent;
+
   // No `both` fill-mode: a filled entrance animation would retain its end
   // keyframe and outrank the collapse rule's transform/opacity below.
   animation: rise 0.5s ease;
   transition: transform 0.32s ease, opacity 0.28s ease;
 
   &::-webkit-scrollbar { width: 8px; }
-  &::-webkit-scrollbar-thumb { background: var(--bio-border); border-radius: 8px; }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--bio-border);
+    border-radius: 8px;
+  }
   &::-webkit-scrollbar-track { background: transparent; }
 
   // The input labels carry the spacing, so drop Shiny's default input margin.
@@ -295,10 +336,18 @@ body.controls-hidden .leaflet-top.leaflet-left { left: 52px; }
   cursor: pointer;
   transition: left 0.32s ease, transform 0.15s ease, background 0.15s ease;
 
-  &:hover { background: var(--bio-paper); transform: scale(1.08); }
-  &:focus-visible { outline: 2px solid var(--bio-primary); outline-offset: 2px; }
+  &:hover {
+    background: var(--bio-paper);
+    transform: scale(1.08);
+  }
 
-  svg, .fa { transition: transform 0.32s ease; }
+  &:focus-visible {
+    outline: 2px solid var(--bio-primary);
+    outline-offset: 2px;
+  }
+
+  svg,
+  .fa { transition: transform 0.32s ease; }
 }
 
 // Collapsed: the panel slides off-screen, the toggle rides to the edge and its
@@ -312,7 +361,8 @@ body.controls-hidden .sidebar {
 body.controls-hidden .sidebar-toggle {
   left: 14px;
 
-  svg, .fa { transform: rotate(180deg); }
+  svg,
+  .fa { transform: rotate(180deg); }
 }
 
 // ---- Summary value boxes ----------------------------------------------------
@@ -348,7 +398,7 @@ body.controls-hidden .sidebar-toggle {
   }
 
   &--accent { background: linear-gradient(160deg, rgba(232, 163, 61, 0.14), rgba(232, 163, 61, 0.04)); }
-  &--accent .stat__value { color: #B9781E; }
+  &--accent .stat__value { color: #b9781e; }
 }
 
 // ---- Focus / species detail card (top-right) --------------------------------
@@ -372,6 +422,7 @@ body.controls-hidden .sidebar-toggle {
   &.img-broken {
     .focus-card__photo { display: none; }
     .focus-card__credit { display: none; }
+
     .focus-card__photolink {
       display: flex;
       align-items: center;
@@ -418,7 +469,10 @@ body.controls-hidden .sidebar-toggle {
     color: var(--bio-muted);
   }
 
-  &__meta b { color: var(--bio-ink); font-weight: 600; }
+  &__meta b {
+    color: var(--bio-ink);
+    font-weight: 600;
+  }
 }
 
 // ---- Conservation status badge ----------------------------------------------
@@ -504,7 +558,11 @@ body.controls-hidden .sidebar-toggle {
     }
 
     .form-check-inline { margin-right: 14px; }
-    .form-check-label { font-size: 0.78rem; color: var(--bio-ink); }
+
+    .form-check-label {
+      font-size: 0.78rem;
+      color: var(--bio-ink);
+    }
   }
 }
 
@@ -523,29 +581,50 @@ body.controls-hidden .sidebar-toggle {
   box-shadow: var(--bio-shadow-sm);
   transition: transform 0.12s ease, box-shadow 0.2s ease, filter 0.2s ease;
 
-  &:hover { transform: translateY(-1px); filter: brightness(1.06); color: #fff; }
+  &:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.06);
+    color: #fff;
+  }
   &:active { transform: translateY(0); }
 
   // Amber variant for the secondary "Compare countries" action.
   &--alt {
     margin-top: 9px;
-    background: linear-gradient(135deg, var(--bio-accent), #CF8A28);
+    background: linear-gradient(135deg, var(--bio-accent), #cf8a28);
   }
 
   // Slate variant for the "Browse observations" (data table) action.
   &--data {
     margin-top: 9px;
-    background: linear-gradient(135deg, #55707E, #3D5561);
+    background: linear-gradient(135deg, #55707e, #3d5561);
   }
 }
 
-.form-label { font-weight: 600; font-size: 0.85rem; color: var(--bio-ink); }
+.form-label {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--bio-ink);
+}
 
 // Year range slider (ionRangeSlider), tinted to the brand palette.
 .irs--shiny {
-  .irs-bar { background: var(--bio-primary); border-color: var(--bio-primary); }
-  .irs-from, .irs-to, .irs-single { background: var(--bio-primary); }
-  .irs-min, .irs-max, .irs-grid-text { color: var(--bio-muted); }
+  .irs-bar {
+    background: var(--bio-primary);
+    border-color: var(--bio-primary);
+  }
+
+  .irs-from,
+  .irs-to,
+  .irs-single {
+    background: var(--bio-primary);
+  }
+
+  .irs-min,
+  .irs-max,
+  .irs-grid-text {
+    color: var(--bio-muted);
+  }
 }
 
 .hint {
@@ -559,8 +638,8 @@ body.controls-hidden .sidebar-toggle {
   margin-top: 14px;
   padding: 12px 14px;
   border-radius: var(--bio-radius-sm);
-  background: rgba(232, 163, 61, 0.10);
-  border: 1px solid rgba(232, 163, 61, 0.30);
+  background: rgba(232, 163, 61, 0.1);
+  border: 1px solid rgba(232, 163, 61, 0.3);
   font-size: 0.82rem;
   color: #8a5a12;
 }
@@ -586,7 +665,10 @@ body.controls-hidden .sidebar-toggle {
   background: rgba(14, 124, 102, 0.06);
   transition: background 0.15s ease;
 
-  &:hover { background: rgba(14, 124, 102, 0.12); color: var(--bio-primary-d); }
+  &:hover {
+    background: rgba(14, 124, 102, 0.12);
+    color: var(--bio-primary-d);
+  }
 }
 
 .sidebar-about {
@@ -615,9 +697,21 @@ body.controls-hidden .sidebar-toggle {
     color: var(--bio-ink);
   }
 
-  p { color: var(--bio-ink); font-size: 0.9rem; }
-  ul { padding-left: 18px; margin-bottom: 0; }
-  li { font-size: 0.88rem; margin: 5px 0; color: var(--bio-ink); }
+  p {
+    color: var(--bio-ink);
+    font-size: 0.9rem;
+  }
+
+  ul {
+    padding-left: 18px;
+    margin-bottom: 0;
+  }
+
+  li {
+    font-size: 0.88rem;
+    margin: 5px 0;
+    color: var(--bio-ink);
+  }
   a { color: var(--bio-primary); }
 
   &__cite {
@@ -670,16 +764,50 @@ body.controls-hidden .sidebar-toggle {
   padding: 4px !important;
 }
 
-.leaflet-popup-content { margin: 12px 14px !important; min-width: 200px; }
+.leaflet-popup-content {
+  margin: 12px 14px !important;
+  min-width: 200px;
+}
 
 .bio-popup {
-  &__name { font-weight: 700; font-size: 1rem; color: var(--bio-ink); }
-  &__sci { font-style: italic; color: var(--bio-muted); font-size: 0.84rem; margin-bottom: 6px; }
+  &__name {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--bio-ink);
+  }
+
+  &__sci {
+    font-style: italic;
+    color: var(--bio-muted);
+    font-size: 0.84rem;
+    margin-bottom: 6px;
+  }
   &__imglink { display: block; }
-  &__img { width: 100%; border-radius: 8px; margin: 8px 0 2px; display: block; }
-  &__credit { font-size: 0.7rem; color: var(--bio-muted); margin-bottom: 6px; }
-  &__meta { font-size: 0.72rem; color: var(--bio-muted); margin: 2px 0 4px; }
-  &__link { color: var(--bio-primary); font-weight: 600; text-decoration: none; }
+
+  &__img {
+    width: 100%;
+    border-radius: 8px;
+    margin: 8px 0 2px;
+    display: block;
+  }
+
+  &__credit {
+    font-size: 0.7rem;
+    color: var(--bio-muted);
+    margin-bottom: 6px;
+  }
+
+  &__meta {
+    font-size: 0.72rem;
+    color: var(--bio-muted);
+    margin: 2px 0 4px;
+  }
+
+  &__link {
+    color: var(--bio-primary);
+    font-weight: 600;
+    text-decoration: none;
+  }
   &__link:hover { text-decoration: underline; }
 
   // GBIF photo hot-links go stale over time; when one 404s, show a labelled
@@ -687,6 +815,7 @@ body.controls-hidden .sidebar-toggle {
   &.img-broken {
     .bio-popup__img { display: none; }
     .bio-popup__credit { display: none; }
+
     .bio-popup__imglink {
       display: flex;
       align-items: center;
@@ -706,21 +835,37 @@ body.controls-hidden .sidebar-toggle {
 
 // ---- Modals (timeline, comparison, about) -----------------------------------
 
-.modal-content { border: none; border-radius: var(--bio-radius); box-shadow: var(--bio-shadow); }
+.modal-content {
+  border: none;
+  border-radius: var(--bio-radius);
+  box-shadow: var(--bio-shadow);
+}
 .modal-header { border-bottom: 1px solid var(--bio-border); }
-.modal-title { font-family: var(--bs-font-serif, Fraunces), Georgia, serif; font-weight: 600; }
+
+.modal-title {
+  font-family: var(--bs-font-serif, Fraunces), Georgia, serif;
+  font-weight: 600;
+}
 
 // bslib pads the body and footer at 24px, which leaves the chart/timeline
 // floating in a wide frame. Tighten so the figure fills the popup, and let the
 // footer hug the content instead of leaving a dead band above the Close button.
 .modal-body { padding: 14px 18px; }
-.modal-footer { padding: 8px 18px; gap: 8px; }
+
+.modal-footer {
+  padding: 8px 18px;
+  gap: 8px;
+}
 
 // Country picker inside the comparison modal: hug the top, and cap the chip
 // area (with scroll) so adding many countries never shoves the chart down.
 .modal-body .section-label { margin: 2px 0 6px; }
 .modal-body .selectize-control { margin-bottom: 12px; }
-.modal-body .selectize-input { max-height: 84px; overflow-y: auto; }
+
+.modal-body .selectize-input {
+  max-height: 84px;
+  overflow-y: auto;
+}
 
 // Style the modal Close button in the app's ghost-button language rather than
 // leaving it as stock Bootstrap.
@@ -740,7 +885,12 @@ body.controls-hidden .sidebar-toggle {
 
   .shiny-input-container { margin-bottom: 0; }
   .form-check-inline { margin-right: 16px; }
-  label { font-size: 0.82rem; color: var(--bio-ink); font-weight: 500; }
+
+  label {
+    font-size: 0.82rem;
+    color: var(--bio-ink);
+    font-weight: 500;
+  }
 }
 
 // Build-provenance definition list in the About modal.
@@ -751,8 +901,15 @@ body.controls-hidden .sidebar-toggle {
   margin: 4px 0 2px;
   font-size: 0.82rem;
 
-  dt { color: var(--bio-muted); font-weight: 600; }
-  dd { color: var(--bio-ink); margin: 0; }
+  dt {
+    color: var(--bio-muted);
+    font-weight: 600;
+  }
+
+  dd {
+    color: var(--bio-ink);
+    margin: 0;
+  }
 }
 
 // ---- Data table (accessible browse view) ------------------------------------
@@ -829,14 +986,24 @@ body.controls-hidden .sidebar-toggle {
   font-size: 0.82rem;
   color: var(--bio-muted);
 
-  .btn-ghost { flex: none; padding: 6px 14px; }
+  .btn-ghost {
+    flex: none;
+    padding: 6px 14px;
+  }
 }
 
 // ---- Animations -------------------------------------------------------------
 
 @keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 // ---- First-run welcome card -------------------------------------------------
@@ -846,6 +1013,7 @@ body.controls-hidden .sidebar-toggle {
   top: 84px;
   left: 50%;
   transform: translateX(-50%);
+
   // Above the overlay (z-index 500), so the sidebar cannot cover the card on
   // mid-width screens, but below Bootstrap modals (1050+).
   z-index: 600;
@@ -855,7 +1023,7 @@ body.controls-hidden .sidebar-toggle {
   animation: rise 0.45s ease;
 
   &__title {
-    font-family: "Fraunces", Georgia, serif;
+    font-family: Fraunces, Georgia, serif;
     font-size: 1.15rem;
     font-weight: 600;
     color: var(--bio-primary-d);
@@ -869,7 +1037,11 @@ body.controls-hidden .sidebar-toggle {
     margin: 0 0 14px;
   }
 
-  &__dismiss { width: auto; padding: 7px 20px; margin: 0; }
+  &__dismiss {
+    width: auto;
+    padding: 7px 20px;
+    margin: 0;
+  }
 }
 
 // ---- Responsive -------------------------------------------------------------
@@ -881,15 +1053,34 @@ body.controls-hidden .sidebar-toggle {
     overflow-y: auto;
   }
 
-  .sidebar { grid-column: 1; grid-row: 1; width: auto; max-height: none; }
-  .focus-card { grid-column: 1; grid-row: 2; width: auto; }
-  .legend { grid-column: 1; grid-row: 3; max-width: none; align-self: auto; }
+  .sidebar {
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+    max-height: none;
+  }
+
+  .focus-card {
+    grid-column: 1;
+    grid-row: 2;
+    width: auto;
+  }
+
+  .legend {
+    grid-column: 1;
+    grid-row: 3;
+    max-width: none;
+    align-self: auto;
+  }
 
   // Pin the toggle to the right edge so it never runs off a narrow screen, in
   // both states; and fully remove the stacked panel when collapsed (a slid
   // panel would leave a blank gap in the scroll flow).
   .sidebar-toggle,
-  body.controls-hidden .sidebar-toggle { left: auto; right: 16px; }
+  body.controls-hidden .sidebar-toggle {
+    left: auto;
+    right: 16px;
+  }
   body.controls-hidden .sidebar { display: none; }
 
   // The sidebar stacks full-width on top now, so return the zoom to the edge.
@@ -902,12 +1093,24 @@ body.controls-hidden .sidebar-toggle {
 @media (max-height: 880px) {
   .sidebar { padding: 16px 20px; }
   .brand { margin-bottom: 13px; }
-  .brand__logo { width: 40px; height: 40px; }
+
+  .brand__logo {
+    width: 40px;
+    height: 40px;
+  }
   .section-label { margin: 12px 0 6px; }
-  .hint { font-size: 0.72rem; margin-top: 2px; }
+
+  .hint {
+    font-size: 0.72rem;
+    margin-top: 2px;
+  }
   .stat { padding: 11px 14px; }
   .stat__value { font-size: 1.5rem; }
-  .btn-bio { margin-top: 10px; padding: 9px 16px; }
+
+  .btn-bio {
+    margin-top: 10px;
+    padding: 9px 16px;
+  }
   .btn-bio--alt { margin-top: 8px; }
   .sidebar-actions { margin-top: 9px; }
 }
@@ -917,11 +1120,20 @@ body.controls-hidden .sidebar-toggle {
   .brand { margin-bottom: 9px; }
   .brand__title { font-size: 1.15rem; }
   .brand__subtitle { font-size: 0.72rem; }
-  .section-label { margin: 9px 0 4px; font-size: 0.68rem; }
+
+  .section-label {
+    margin: 9px 0 4px;
+    font-size: 0.68rem;
+  }
   .stat-grid { gap: 9px; }
   .stat { padding: 8px 12px; }
   .stat__value { font-size: 1.28rem; }
   .stat__label { font-size: 0.66rem; }
   .hint { display: none; }
-  .btn-bio { margin-top: 8px; padding: 8px 14px; font-size: 0.86rem; }
+
+  .btn-bio {
+    margin-top: 8px;
+    padding: 8px 14px;
+    font-size: 0.86rem;
+  }
 }
