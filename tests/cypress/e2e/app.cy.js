@@ -6,7 +6,7 @@ describe('Biodiversity Explorer', () => {
   it('renders the themed shell with the control sidebar', () => {
     cy.contains('Biodiversity Explorer').should('be.visible')
     cy.get('.sidebar').should('be.visible')
-    cy.contains('Region').should('be.visible')
+    cy.contains('Country').should('be.visible')
     cy.contains('Conservation status').should('be.visible')
   })
 
@@ -26,6 +26,7 @@ describe('Biodiversity Explorer', () => {
     cy.get('.leaflet-container', { timeout: 30000 }).should('exist')
     cy.contains('View timeline').click()
     cy.get('.modal-content', { timeout: 10000 }).should('be.visible')
-    cy.contains('Observations over time').should('be.visible')
+    // The chart title is drawn inside the plot image, so check its alt text.
+    cy.get('.modal-content img[alt*="observations"]', { timeout: 30000 }).should('be.visible')
   })
 })
