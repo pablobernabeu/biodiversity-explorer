@@ -15,6 +15,8 @@ box::use(
     facet_grid,
     geom_col,
     ggplot,
+    guide_legend,
+    guides,
     labs,
     margin,
     scale_fill_manual,
@@ -58,6 +60,33 @@ COUNTRY_CHOICES <- lapply(CONTINENT_LEVELS, function(cont) {
   sort(names(COUNTRY_CONTINENT)[COUNTRY_CONTINENT == cont])
 })
 names(COUNTRY_CHOICES) <- CONTINENT_LEVELS
+
+# Minimum plot width (px) for each legend column count. The status legend has
+# ten entries, so a single fixed layout is clipped in narrower modals. These are
+# measured legend widths plus headroom for wider server fonts and plot margins.
+LEGEND_MIN_WIDTH <- c(`5` = 880, `4` = 715, `3` = 595, `2` = 460)
+
+# Legend columns that fit a plot `width` (px); five when the width is unknown.
+#' @export
+legend_columns <- function(width) {
+  if (!is.numeric(width) || length(width) != 1 || is.na(width)) return(5L)
+  fits <- names(LEGEND_MIN_WIDTH)[width >= LEGEND_MIN_WIDTH]
+  if (length(fits) > 0) as.integer(fits[1]) else 1L
+}
+
+# Wrap `text` to fit `width` px at about `char_px` px per character, so long
+# titles break onto extra lines in narrow modals instead of being clipped.
+# Explicit line breaks are kept; an unknown width leaves the text unchanged.
+#' @export
+wrap_to_width <- function(text, width, char_px) {
+  if (!is.numeric(width) || length(width) != 1 || is.na(width)) return(text)
+  chars <- max(20, floor(width / char_px))
+  lines <- strsplit(text, "\n", fixed = TRUE)[[1]]
+  wrapped <- vapply(lines, function(line) {
+    paste(strwrap(line, width = chars), collapse = "\n")
+  }, character(1))
+  paste(wrapped, collapse = "\n")
+}
 
 #' @export
 compare_ui <- function(id) {
@@ -103,12 +132,20 @@ compare_server <- function(id, data) {
       observations
     })
 
+    # The plot's current rendered width (px), and the legend columns that fit it.
+    plot_width <- function() {
+      session$clientData[[paste0("output_", session$ns("plot"), "_width")]]
+    }
+    legend_cols <- function() legend_columns(plot_width())
+
     output$plot <- renderPlot(
       {
         observations <- selected_observations()
         req(nrow(observations) > 0)
 
         by_obs <- identical(input$share_basis, "observations")
+        # Usable text width inside the plot margins.
+        text_width <- plot_width() - 24
 
         shares <- as.data.frame(conservation_by_country(observations))
         shares$continent <- factor(COUNTRY_CONTINENT[shares$country],
@@ -134,28 +171,39 @@ compare_server <- function(id, data) {
         shares$iucn_category <- factor(shares$iucn_category, levels = rev(IUCN_STATUS))
 
         ggplot(shares, aes(x = share, y = country, fill = iucn_category)) +
-          geom_col(width = 0.74) +
+          # `show.legend = TRUE` keeps the key glyphs of statuses absent from the
+          # selection, which `drop = FALSE` lists but ggplot2 would leave blank.
+          geom_col(width = 0.74, show.legend = TRUE) +
           facet_grid(rows = vars(continent), scales = "free_y", space = "free_y",
                      switch = "y") +
           scale_fill_manual(values = IUCN_COLORS, breaks = IUCN_STATUS,
                             labels = status_label, drop = FALSE) +
+          guides(fill = guide_legend(ncol = legend_cols(), byrow = TRUE)) +
           scale_x_continuous(
             labels = function(x) paste0(round(x * 100), "%"),
             expand = c(0, 0)
           ) +
           scale_y_discrete(labels = y_label) +
           labs(
-            title = "Conservation status of sampled species, by country",
-            subtitle = sprintf(
-              paste("Share of each country's sampled %s across IUCN Red List",
-                    "categories, by region"),
-              if (by_obs) "observations" else "species"
+            title = wrap_to_width(
+              "Conservation status of sampled species, by country", text_width, 11
             ),
-            caption = paste0(
-              "Curated GBIF sample with per-country quotas; each country is ",
-              "labelled with its sample size (n).\n",
-              "Shares describe this sample, not true national prevalence ",
-              "(a thin segment may be a single species)."
+            subtitle = wrap_to_width(
+              sprintf(
+                paste("Share of each country's sampled %s across IUCN Red List",
+                      "categories, by region"),
+                if (by_obs) "observations" else "species"
+              ),
+              text_width, 7
+            ),
+            caption = wrap_to_width(
+              paste0(
+                "Curated GBIF sample with per-country quotas; each country is ",
+                "labelled with its sample size (n).\n",
+                "Shares describe this sample, not true national prevalence ",
+                "(a thin segment may be a single species)."
+              ),
+              text_width, 5.5
             ),
             x = NULL, y = NULL, fill = NULL
           ) +
@@ -175,16 +223,23 @@ compare_server <- function(id, data) {
             panel.grid.major.y = element_blank(),
             panel.grid.minor = element_blank(),
             panel.grid.major.x = element_line(color = "#E7ECEA"),
+            # Align the titles, caption and legend to the whole plot rather than
+            # the panel, which the long country labels push to the right.
+            plot.title.position = "plot",
+            plot.caption.position = "plot",
+            legend.location = "plot",
             legend.position = "bottom",
             legend.text = element_text(size = 10),
             legend.box.margin = margin(t = 2),
             plot.margin = margin(10, 16, 4, 8)
           )
       },
-      # Keep bar thickness steady as the country set shrinks or grows.
+      # Keep bar thickness steady as the country set shrinks or grows, and add
+      # room for each legend row beyond the two of the widest layout.
       height = function() {
         n <- length(unique(selected_observations()$country))
-        max(240L, as.integer(130 + 24 * max(n, 1L)))
+        legend_rows <- ceiling(length(IUCN_STATUS) / legend_cols())
+        max(240L, as.integer(130 + 24 * max(n, 1L) + 24 * (legend_rows - 2)))
       },
       alt = function() {
         observations <- selected_observations()
