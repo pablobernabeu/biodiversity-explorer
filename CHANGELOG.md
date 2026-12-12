@@ -8,6 +8,14 @@ follow semantic versioning.
 
 ### Added
 
+- Years range slider. The map, summary, timeline, data table and country
+  comparison all respect the selected window. A narrowed range travels in the
+  shareable link, and the CSV export header records it.
+- A dismissible welcome card that orients first-time visitors and stays hidden
+  once dismissed.
+- `gbifexplorer` 0.3.0 adds a Fish group (ray-finned fishes, and sharks and
+  rays) to the default sampled taxa, so a rebuilt database spans seven groups.
+  The committed sample predates it and keeps six.
 - Colour-by-taxon toggle on the map. Points can be coloured either by
   conservation status (the IUCN Red List palette) or by taxonomic group, and the
   legend switches to match.
@@ -18,6 +26,13 @@ follow semantic versioning.
 
 ### Changed
 
+- The main dropdown is labelled "Country" (previously "Region"), which is what
+  it selects.
+- The "Light" basemap uses the keyless Esri World Gray Canvas, because CartoDB
+  Positron now requires an API key.
+- The country comparison adapts to the width of its window. The status legend
+  wraps into as many columns as fit, long titles and captions wrap, and
+  categories absent from the selection still show their colour key.
 - Conservation status is now resolved once per species from GBIF's authoritative
   `/species/{key}/iucnRedListCategory` endpoint, through `gbifexplorer` 0.2.0.
   Well-known assessed species such as the lion now carry their real category
@@ -31,6 +46,16 @@ follow semantic versioning.
 
 ### Fixed
 
+- The welcome card could sit beneath the control panel on mid-width screens
+  (around 1024 px wide), hiding its "Got it" button. It now stacks above the
+  panels.
+- Accessibility fixes from the final review. Muted labels now clear WCAG AA
+  contrast. Reduced-motion preferences also cover the entrance animations, hover
+  effects and the map fly-to. The sidebar toggle exposes its expanded state, copy
+  buttons announce "Copied!", and charts carry text alternatives.
+- The taxon palette now separates groups by lightness as well as hue, so it
+  reads for colour-blind viewers.
+- The comparison chart no longer clips at the right edge of its window.
 - Corrected the per-species IUCN lookup, which previously queried a GBIF endpoint
   that carries no conservation category, so most species fell back to sparse
   per-occurrence annotations or to "Not assessed".
@@ -39,6 +64,16 @@ follow semantic versioning.
 
 ### Infrastructure
 
+- R, JavaScript and Sass now pass Rhino's linters (`lint_r`, `lint_js`,
+  `lint_sass`) with no errors.
+- The shared test fixture is now a `box` module
+  (`tests/testthat/fixtures/mock_data.R`) that each test file imports
+  explicitly.
+- Removed an inert map-resize handler from the JavaScript bundle. The leaflet
+  widget already resizes the map.
+- CI installs the GDAL, GEOS, PROJ and udunits system libraries, which `sf` and
+  `terra` (both pulled in by `leaflet`) load at run time.
+- The Cypress end-to-end spec matches the current interface.
 - Re-snapshotted `renv.lock` against R 4.6.1 so that `renv::restore()`
   reproduces the environment from a clean clone. The lockfile previously targeted
   R 4.4.2.
