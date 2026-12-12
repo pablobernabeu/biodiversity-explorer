@@ -94,5 +94,5 @@ jobs:
           working-directory: .rhino # Created by earlier commands which use Node.js
           start: npm run run-app
           project: ../tests
-          wait-on: 'http://localhost:3333/'
+          wait-on: 'http://127.0.0.1:3333/'
           wait-on-timeout: 60

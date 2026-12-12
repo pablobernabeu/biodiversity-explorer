@@ -76,7 +76,9 @@ follow semantic versioning.
 - CI runs on Ubuntu 24.04, where Posit Package Manager serves a prebuilt binary
   of the locked `terra` (1.9-34). That version no longer compiles against
   Ubuntu 22.04's GDAL 3.4.
-- The Cypress end-to-end spec matches the current interface.
+- The Cypress end-to-end spec matches the current interface, and Cypress
+  connects to the app at `127.0.0.1`. On Ubuntu 24.04, `localhost` also resolves
+  to the IPv6 address `::1`, on which Shiny does not listen.
 - Re-snapshotted `renv.lock` against R 4.6.1 so that `renv::restore()`
   reproduces the environment from a clean clone. The lockfile previously targeted
   R 4.4.2.
