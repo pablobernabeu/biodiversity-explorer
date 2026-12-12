@@ -8,10 +8,25 @@
 
 box::use(
   shiny[
-    NS, moduleServer, renderUI, uiOutput, reactive, reactiveVal, observeEvent,
-    selectInput, checkboxInput, actionButton, tags, div, req, tagList
+    NS,
+    actionButton,
+    checkboxInput,
+    div,
+    moduleServer,
+    observeEvent,
+    reactive,
+    reactiveVal,
+    renderUI,
+    req,
+    selectInput,
+    tagList,
+    tags,
+    uiOutput
   ],
   stats[setNames],
+)
+
+box::use(
   app/logic/constants[status_label],
 )
 

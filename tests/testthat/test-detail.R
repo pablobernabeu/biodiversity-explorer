@@ -1,9 +1,11 @@
 box::use(
   shiny[reactive, testServer],
-  testthat[test_that, expect_null, expect_match],
+  testthat[expect_match, expect_null, test_that],
 )
+
 box::use(
   app/view/detail[detail_server],
+  tests/testthat/fixtures/mock_data[mock_data],
 )
 
 test_that("detail_server shows a card for the focused species", {

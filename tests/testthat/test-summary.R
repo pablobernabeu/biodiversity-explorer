@@ -1,9 +1,11 @@
 box::use(
   shiny[reactive, testServer],
-  testthat[test_that, expect_match],
+  testthat[expect_match, test_that],
 )
+
 box::use(
   app/view/summary[summary_server],
+  tests/testthat/fixtures/mock_data[mock_data],
 )
 
 test_that("summary_server renders value boxes for a selection", {

@@ -7,19 +7,48 @@
 # describe this curated sample, not true national prevalence. Shown in a modal.
 
 box::use(
-  shiny[
-    NS, moduleServer, plotOutput, renderPlot, req, reactive, selectizeInput,
-    radioButtons, tagList, div
-  ],
   ggplot2[
-    ggplot, aes, geom_col, scale_fill_manual, scale_x_continuous,
-    scale_y_discrete, labs, theme_minimal, theme, element_text, element_blank,
-    element_line, margin, facet_grid, vars
+    aes,
+    element_blank,
+    element_line,
+    element_text,
+    facet_grid,
+    geom_col,
+    ggplot,
+    labs,
+    margin,
+    scale_fill_manual,
+    scale_x_continuous,
+    scale_y_discrete,
+    theme,
+    theme_minimal,
+    vars
   ],
   grid[unit],
+  shiny[
+    NS,
+    div,
+    moduleServer,
+    plotOutput,
+    radioButtons,
+    reactive,
+    renderPlot,
+    req,
+    selectizeInput,
+    tagList
+  ],
+)
+
+box::use(
+  app/logic/constants[
+    BRAND,
+    CONTINENT_LEVELS,
+    COUNTRY_CONTINENT,
+    IUCN_COLORS,
+    IUCN_STATUS,
+    status_label
+  ],
   app/logic/load_data[conservation_by_country],
-  app/logic/constants[IUCN_COLORS, IUCN_STATUS, status_label,
-                       CONTINENT_LEVELS, COUNTRY_CONTINENT, BRAND],
 )
 
 # Country-picker choices, grouped into per-region optgroups, alphabetical within.
@@ -92,8 +121,9 @@ compare_server <- function(id, data) {
         denom <- if (by_obs) shares$observations_total else shares$species_total
         count_by_country <- tapply(denom, shares$country, function(v) v[1])
         unit_word <- if (by_obs) "obs" else "spp"
-        y_label <- function(cty) sprintf("%s  (%s %s)", cty,
-                                         count_by_country[cty], unit_word)
+        y_label <- function(cty) {
+          sprintf("%s  (%s %s)", cty, count_by_country[cty], unit_word)
+        }
 
         # Countries run alphabetically within each region (an objective order, and
         # one that avoids implying any cross-country ranking of threat). `rev` so

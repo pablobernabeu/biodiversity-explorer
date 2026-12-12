@@ -4,7 +4,10 @@
 # presentation: it reacts to a single `filtered` data.table reactive.
 
 box::use(
-  shiny[NS, moduleServer, renderUI, uiOutput, tags, div],
+  shiny[NS, div, moduleServer, renderUI, tags, uiOutput],
+)
+
+box::use(
   app/logic/load_data[summarise_selection],
 )
 

@@ -1,11 +1,19 @@
 box::use(
-  testthat[test_that, expect_true, expect_equal, expect_setequal],
+  testthat[expect_equal, expect_identical, expect_setequal, expect_true, test_that],
 )
+
 box::use(
   app/logic/constants[
-    IUCN_STATUS, IUCN_COLORS, IUCN_ABBR, status_label, humanize_basis,
-    format_uncertainty, THREATENED_STATUS, COUNTRY_META,
-    CONTINENT_LEVELS, COUNTRY_CONTINENT
+    CONTINENT_LEVELS,
+    COUNTRY_CONTINENT,
+    COUNTRY_META,
+    IUCN_ABBR,
+    IUCN_COLORS,
+    IUCN_STATUS,
+    THREATENED_STATUS,
+    format_uncertainty,
+    humanize_basis,
+    status_label
   ],
 )
 

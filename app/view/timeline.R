@@ -7,13 +7,27 @@
 # colour so the chart speaks the same visual language as the map.
 
 box::use(
-  shiny[NS, moduleServer, plotOutput, renderPlot, req],
   data.table[data.table],
   ggplot2[
-    ggplot, aes, geom_col, geom_text, labs, theme_minimal, theme, element_text,
-    element_blank, element_line, scale_x_continuous, scale_y_continuous,
-    expansion, margin
+    aes,
+    element_blank,
+    element_line,
+    element_text,
+    expansion,
+    geom_col,
+    geom_text,
+    ggplot,
+    labs,
+    margin,
+    scale_x_continuous,
+    scale_y_continuous,
+    theme,
+    theme_minimal
   ],
+  shiny[NS, moduleServer, plotOutput, renderPlot, req],
+)
+
+box::use(
   app/logic/constants[BRAND, IUCN_COLORS],
 )
 
@@ -35,7 +49,7 @@ timeline_server <- function(id, filtered, focused) {
       req(nrow(data) > 0)
 
       # Aggregate by year, filling missing years with zero for a clean axis.
-      counts <- data[, .(observations = .N), by = year]
+      counts <- data[, list(observations = .N), by = year]
       span   <- seq(min(data$year), max(data$year))
       counts <- counts[data.table(year = span), on = "year"]
       counts[is.na(observations), observations := 0L]
@@ -85,7 +99,7 @@ timeline_server <- function(id, filtered, focused) {
       if (nrow(data) == 0) {
         return("Observation timeline: no observations to chart for this selection.")
       }
-      counts <- data[, .(observations = .N), by = year]
+      counts <- data[, list(observations = .N), by = year]
       peak <- counts[which.max(observations)]
       sprintf(
         "Bar chart of observations per year from %d to %d%s. Peak of %d in %d; %s in total.",

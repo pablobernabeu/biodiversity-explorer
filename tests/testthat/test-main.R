@@ -1,7 +1,8 @@
 box::use(
   shiny[testServer],
-  testthat[test_that, expect_true],
+  testthat[expect_true, test_that],
 )
+
 box::use(
   app/main[server],
 )

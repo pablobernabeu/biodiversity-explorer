@@ -5,13 +5,16 @@
 # view modules expect and adds the one app-specific helper (locating the
 # bundled database).
 
-# Re-export the pure data helpers from the package.
+# Re-export the pure data helpers from the package. {box.linters} does not
+# recognise `#' @export` re-exports and would report these imports as unused.
+# nolint start: box_unused_attached_pkg_fun_linter.
 #' @export
 box::use(
   gbifexplorer[
-    filter_observations, summarise_selection, conservation_by_country, load_meta
+    conservation_by_country, filter_observations, load_meta, summarise_selection
   ],
 )
+# nolint end
 
 box::use(
   gbifexplorer[load_occurrences],

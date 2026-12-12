@@ -5,8 +5,11 @@
 # number of times the species was observed in the selected country.
 
 box::use(
-  shiny[NS, moduleServer, renderUI, uiOutput, tags, div, span],
-  app/logic/constants[IUCN_COLORS, status_label, humanize_basis, format_uncertainty],
+  shiny[NS, div, moduleServer, renderUI, span, tags, uiOutput],
+)
+
+box::use(
+  app/logic/constants[IUCN_COLORS, format_uncertainty, humanize_basis, status_label],
 )
 
 #' @export

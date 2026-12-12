@@ -2,6 +2,10 @@ linters:
   linters_with_defaults(
     defaults = box.linters::rhino_default_linters,
     line_length_linter = line_length_linter(100),
+    # Shiny, ggplot2 and leaflet UI code imports many small builder functions.
+    # Explicit imports are kept for readability rather than switching to
+    # `pkg$fun()` prefixes, so the default cap of 8 per package is raised.
+    box_func_import_count_linter = box.linters::box_func_import_count_linter(max = 25),
     # Allow UPPER_SNAKE_CASE for module-level constants (e.g. IUCN_COLORS),
     # alongside the default snake_case for ordinary variables and functions.
     object_name_linter = object_name_linter(

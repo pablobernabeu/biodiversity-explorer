@@ -1,10 +1,12 @@
 box::use(
   shiny[reactive, testServer],
-  testthat[test_that, expect_false, expect_match, expect_length, expect_equal],
+  testthat[expect_equal, expect_false, expect_length, expect_match, test_that],
 )
+
 box::use(
-  app/view/map[map_server, build_popups, marker_colors],
   app/logic/constants[IUCN_COLORS, TAXON_COLORS],
+  app/view/map[build_popups, map_server, marker_colors],
+  tests/testthat/fixtures/mock_data[mock_data],
 )
 
 # ---- build_popups (pure) ---------------------------------------------------

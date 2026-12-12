@@ -5,25 +5,49 @@
 # map, summary, detail and timeline modules together.
 
 box::use(
-  shiny[
-    NS, moduleServer, reactive, observe, observeEvent, tags, div, span, tagList,
-    HTML, actionButton, actionLink, downloadButton, downloadHandler,
-    updateQueryString, showModal, modalDialog, modalButton, icon,
-    radioButtons, renderUI, uiOutput
-  ],
-  bslib[page_fillable, bs_theme, font_collection],
+  bslib[bs_theme, font_collection, page_fillable],
   data.table[fwrite],
-  app/logic/load_data[
-    load_biodiversity_data, filter_observations, default_db_path, load_meta
+  shiny[
+    HTML,
+    NS,
+    actionButton,
+    actionLink,
+    div,
+    downloadButton,
+    downloadHandler,
+    icon,
+    modalButton,
+    modalDialog,
+    moduleServer,
+    observe,
+    observeEvent,
+    radioButtons,
+    reactive,
+    renderUI,
+    showModal,
+    span,
+    tagList,
+    tags,
+    uiOutput,
+    updateQueryString
   ],
-  app/logic/constants[IUCN_COLORS, TAXON_COLORS, IUCN_STATUS, status_label, BRAND],
-  app/view/filters[filters_ui, filters_server],
-  app/view/map[map_ui, map_server],
-  app/view/summary[summary_ui, summary_server],
-  app/view/timeline[timeline_ui, timeline_server],
-  app/view/detail[detail_ui, detail_server],
-  app/view/compare[compare_ui, compare_server],
-  app/view/table[table_ui, table_server],
+)
+
+box::use(
+  app/logic/constants[BRAND, IUCN_COLORS, IUCN_STATUS, TAXON_COLORS, status_label],
+  app/logic/load_data[
+    default_db_path,
+    filter_observations,
+    load_biodiversity_data,
+    load_meta
+  ],
+  app/view/compare[compare_server, compare_ui],
+  app/view/detail[detail_server, detail_ui],
+  app/view/filters[filters_server, filters_ui],
+  app/view/map[map_server, map_ui],
+  app/view/summary[summary_server, summary_ui],
+  app/view/table[table_server, table_ui],
+  app/view/timeline[timeline_server, timeline_ui],
 )
 
 # ---- Data (loaded once, shared across sessions) ----------------------------
@@ -475,8 +499,9 @@ server <- function(id) {
       # Only carry the year range in the link when it has actually been
       # narrowed, so a default view still produces a short, clean URL.
       yr <- filters$years()
-      if (!is.null(yr) && length(yr) == 2 &&
-          !(yr[1] == year_full[1] && yr[2] == year_full[2])) {
+      years_narrowed <- !is.null(yr) && length(yr) == 2 &&
+        !(yr[1] == year_full[1] && yr[2] == year_full[2])
+      if (years_narrowed) {
         parts <- c(parts, years = paste(yr, collapse = ","))
       }
       parts <- parts[!is.na(parts) & nzchar(parts)]

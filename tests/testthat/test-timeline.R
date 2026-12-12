@@ -1,9 +1,11 @@
 box::use(
   shiny[reactive, testServer],
-  testthat[test_that, expect_false],
+  testthat[expect_false, test_that],
 )
+
 box::use(
   app/view/timeline[timeline_server],
+  tests/testthat/fixtures/mock_data[mock_data],
 )
 
 test_that("timeline_server renders a plot for a focused species", {

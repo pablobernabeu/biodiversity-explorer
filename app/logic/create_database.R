@@ -9,7 +9,9 @@
 #
 #   Rscript app/logic/create_database.R
 
-library(gbifexplorer)
+box::use(
+  gbifexplorer[build_sample, validate_sample],
+)
 
 db_file <- "app/logic/data/biodiversity.db"
 

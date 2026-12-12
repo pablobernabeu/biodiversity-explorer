@@ -1,9 +1,11 @@
 box::use(
   shiny[testServer],
-  testthat[test_that, expect_equal],
+  testthat[expect_equal, test_that],
 )
+
 box::use(
   app/view/filters[filters_server],
+  tests/testthat/fixtures/mock_data[mock_data],
 )
 
 test_that("filters_server exposes the active selections as reactives", {

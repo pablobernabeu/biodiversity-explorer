@@ -7,11 +7,28 @@
 
 box::use(
   shiny[
-    NS, moduleServer, tagList, div, reactive, reactiveVal, observe, observeEvent,
-    isolate, selectInput, selectizeInput, sliderInput, updateSelectInput,
-    updateSelectizeInput, updateSliderInput, parseQueryString, req
+    NS,
+    div,
+    isolate,
+    moduleServer,
+    observe,
+    observeEvent,
+    parseQueryString,
+    reactive,
+    reactiveVal,
+    req,
+    selectInput,
+    selectizeInput,
+    sliderInput,
+    tagList,
+    updateSelectInput,
+    updateSelectizeInput,
+    updateSliderInput
   ],
-  app/logic/constants[IUCN_STATUS, CONTINENT_LEVELS, COUNTRY_CONTINENT],
+)
+
+box::use(
+  app/logic/constants[CONTINENT_LEVELS, COUNTRY_CONTINENT, IUCN_STATUS],
   app/logic/load_data[filter_observations],
 )
 
@@ -114,8 +131,9 @@ filters_server <- function(id, data) {
     if (!is.null(saved$years)) {
       yrs <- suppressWarnings(as.integer(split_csv(saved$years)))
       year_bounds <- range(data$year)
-      if (length(yrs) == 2 && all(!is.na(yrs)) && yrs[1] <= yrs[2] &&
-          yrs[1] >= year_bounds[1] && yrs[2] <= year_bounds[2]) {
+      years_valid <- length(yrs) == 2 && all(!is.na(yrs)) && yrs[1] <= yrs[2] &&
+        yrs[1] >= year_bounds[1] && yrs[2] <= year_bounds[2]
+      if (years_valid) {
         updateSliderInput(session, "years", value = yrs)
       }
     }
@@ -136,14 +154,20 @@ filters_server <- function(id, data) {
       restoring <- !is.null(s) && identical(selected_country(), target_country)
 
       groups <- sort(unique(country_data$taxon_group))
-      sel_groups <- if (restoring) intersect(split_csv(s$groups), groups)
-                    else intersect(isolate(input$groups), groups)
+      sel_groups <- if (restoring) {
+        intersect(split_csv(s$groups), groups)
+      } else {
+        intersect(isolate(input$groups), groups)
+      }
       updateSelectizeInput(session, "groups", choices = groups, selected = sel_groups)
 
       # Order statuses by Red List severity, not alphabetically.
       statuses <- intersect(IUCN_STATUS, unique(country_data$iucn_category))
-      sel_status <- if (restoring) intersect(split_csv(s$status), statuses)
-                    else intersect(isolate(input$status), statuses)
+      sel_status <- if (restoring) {
+        intersect(split_csv(s$status), statuses)
+      } else {
+        intersect(isolate(input$status), statuses)
+      }
       updateSelectizeInput(session, "status", choices = statuses, selected = sel_status)
 
       if (restoring) {

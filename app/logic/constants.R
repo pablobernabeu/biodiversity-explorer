@@ -5,8 +5,8 @@
 # same visual language without duplicating colour codes.
 
 box::use(
+  gbifexplorer[iucn_status_levels, megadiverse_countries, threatened_statuses],
   stats[setNames],
-  gbifexplorer[iucn_status_levels, threatened_statuses, megadiverse_countries],
 )
 
 # ---- Conservation status (IUCN Red List) -----------------------------------

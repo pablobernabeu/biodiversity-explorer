@@ -1,9 +1,11 @@
 box::use(
   shiny[reactive, testServer],
-  testthat[test_that, expect_false],
+  testthat[expect_false, test_that],
 )
+
 box::use(
   app/view/compare[compare_server],
+  tests/testthat/fixtures/mock_data[mock_data],
 )
 
 test_that("compare_server renders the cross-country comparison", {

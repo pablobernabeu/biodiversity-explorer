@@ -1,9 +1,14 @@
 # Shared test fixture: a small occurrence data.table mirroring the real schema,
-# using two of the megadiverse countries. Auto-sourced by testthat before the
-# test files run.
+# using two of the megadiverse countries. Test files import it explicitly as a
+# box module, so the dependency is visible to readers and to the box linters.
 
+box::use(
+  data.table[data.table],
+)
+
+#' @export
 mock_data <- function() {
-  data.table::data.table(
+  data.table(
     gbif_id = 1:6,
     occurrence_url = paste0("https://www.gbif.org/occurrence/", 1:6),
     scientific_name = c(

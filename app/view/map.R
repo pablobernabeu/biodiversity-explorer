@@ -7,15 +7,33 @@
 # filters highlights its occurrences and gently dims the rest.
 
 box::use(
-  shiny[NS, moduleServer, observe, req, reactive],
   leaflet[
-    leaflet, leafletOutput, renderLeaflet, leafletProxy, addProviderTiles,
-    providers, addCircleMarkers, clearGroup, setView, flyToBounds, fitBounds,
-    addLayersControl, layersControlOptions, pathOptions
+    addCircleMarkers,
+    addLayersControl,
+    addProviderTiles,
+    clearGroup,
+    fitBounds,
+    flyToBounds,
+    layersControlOptions,
+    leaflet,
+    leafletOutput,
+    leafletProxy,
+    pathOptions,
+    providers,
+    renderLeaflet,
+    setView
   ],
+  shiny[NS, moduleServer, observe, reactive, req],
+)
+
+box::use(
   app/logic/constants[
-    IUCN_COLORS, TAXON_COLORS, status_label, humanize_basis, format_uncertainty,
-    COUNTRY_META
+    COUNTRY_META,
+    IUCN_COLORS,
+    TAXON_COLORS,
+    format_uncertainty,
+    humanize_basis,
+    status_label
   ],
 )
 

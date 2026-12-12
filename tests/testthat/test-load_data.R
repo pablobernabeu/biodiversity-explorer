@@ -1,11 +1,17 @@
 box::use(
-  testthat[test_that, expect_equal, expect_true, expect_s3_class, expect_gt, expect_setequal],
+  testthat[expect_equal, expect_gt, expect_s3_class, expect_true, test_that],
 )
+
 box::use(
   app/logic/load_data[
-    load_biodiversity_data, filter_observations, summarise_selection,
-    default_db_path, conservation_by_country, load_meta
+    conservation_by_country,
+    default_db_path,
+    filter_observations,
+    load_biodiversity_data,
+    load_meta,
+    summarise_selection
   ],
+  tests/testthat/fixtures/mock_data[mock_data],
 )
 
 # ---- filter_observations ---------------------------------------------------
