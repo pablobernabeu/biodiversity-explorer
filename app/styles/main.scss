@@ -846,7 +846,9 @@ body.controls-hidden .sidebar-toggle {
   top: 84px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 40;
+  // Above the overlay (z-index 500), so the sidebar cannot cover the card on
+  // mid-width screens, but below Bootstrap modals (1050+).
+  z-index: 600;
   width: 420px;
   max-width: calc(100vw - 32px);
   padding: 18px 20px 16px;
