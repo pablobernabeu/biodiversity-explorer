@@ -85,3 +85,10 @@ follow semantic versioning.
   R 4.4.2.
 - `renv.lock` pins `gbifexplorer` 0.3.0 to its release commit in this
   repository, so that `renv::restore()` works from a public clone.
+
+### Documentation
+
+- Revised the software paper in `paper/` to match the current app and sample. It
+  now cites every entry in `references.bib`.
+- Checked each reference against its DOI, registry or publisher record. Software
+  is cited at the version used.

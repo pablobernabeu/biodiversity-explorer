@@ -46,7 +46,7 @@ comparison (`conservation_by_country()`), a view the GBIF portal does not offer.
 ## Pre-submission checklist
 
 **Author metadata**
-- [ ] Add your ORCID and affiliation in [`paper.md`](paper.md) (placeholders marked `TODO`).
+- [x] ORCID and affiliation in [`paper.md`](paper.md).
 
 **Citable data (important for any biodiversity venue)**
 - [ ] Rebuild the dataset through the built-in downloads path to obtain a citable
@@ -56,8 +56,8 @@ comparison (`conservation_by_country()`), a view the GBIF portal does not offer.
       `GBIF_PWD` / `GBIF_EMAIL`, writes the DOI to `gbif_download_doi.txt`, and —
       since the raw extract can be large — is well suited to an HPC/cloud run.
       Cite that DOI in the paper and the app's *About* panel.
-- [ ] The per-record `dataset_key` column (already present) keeps individual
-      datasets attributable.
+- [x] The per-record `dataset_key` column keeps individual datasets
+      attributable.
 
 **Archived software (required for a DOI)**
 - [ ] Make a tagged release on GitHub (e.g. `v1.0.0`).
