@@ -89,7 +89,7 @@ follow semantic versioning.
 - Re-snapshotted `renv.lock` against R 4.6.1 so that `renv::restore()`
   reproduces the environment from a clean clone. The lockfile previously targeted
   R 4.4.2.
-- `renv.lock` pins `gbifexplorer` 0.3.0 to its release commit in this
+- `renv.lock` pins `gbifexplorer` 0.3.1 to its release commit in this
   repository, so that `renv::restore()` works from a public clone.
 
 ### Documentation
