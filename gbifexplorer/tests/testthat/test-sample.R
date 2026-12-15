@@ -53,3 +53,30 @@ test_that("curate trusts the authoritative per-species IUCN lookup over records"
   expect_gt(nrow(curated), 0)
   expect_true(all(curated$iucn_category == "Vulnerable"))
 })
+
+test_that("curate never labels a species observed alive as Extinct", {
+  curate <- gbifexplorer:::curate
+  vern  <- function(k) "Common"
+  image <- function(k) list(url = paste0("http://img/", k),
+                            creator = "A", license = "CC BY 4.0")
+  raw <- mock_raw()
+  # Species two is known only from museum specimens.
+  raw[species_key == "200", basis_of_record := "PRESERVED_SPECIMEN"]
+  status_with <- function(alive_since) {
+    curated <- curate(
+      data.table::copy(raw), vernacular_lookup = vern, image_lookup = image,
+      iucn_lookup = function(k) if (k %in% c("100", "200")) "EX" else "LC",
+      min_obs = 2L, max_obs = 10L, max_per_group = 5L, max_per_country = 10L,
+      min_threatened = 2L, quiet = TRUE, alive_since = alive_since
+    )
+    status <- unique(curated[, .(scientific_name, iucn_category)])
+    stats::setNames(status$iucn_category, status$scientific_name)
+  }
+
+  recent <- status_with(2015L)
+  expect_equal(recent[["Species one"]], "Not assessed")
+  expect_equal(recent[["Species two"]], "Extinct")
+  expect_equal(recent[["Species three"]], "Least Concern")
+  # Observations from before the window leave the Red List category alone.
+  expect_equal(status_with(2025L)[["Species one"]], "Extinct")
+})

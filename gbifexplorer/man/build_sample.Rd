@@ -71,6 +71,11 @@ enriches each species with a common name and a representative, attributed
 photo; and writes an indexed SQLite database.
 }
 \details{
+A species that GBIF lists as Extinct but which was observed alive in the ten
+years before the build is labelled \code{"Not assessed"}. Such a conflict means
+that the records use the name for a broader group than the Red List does
+(see \code{\link[=iucn_status_levels]{iucn_status_levels()}}).
+
 Two extraction methods are available (see \code{method}): the default \code{"search"}
 pages the public occurrence API (no account needed, but subject to rate
 limiting), while \code{"download"} requests a single server-side GBIF download that

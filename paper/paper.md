@@ -96,10 +96,12 @@ offers the following features.
 - Summary figures for the current selection (observations, species, threatened
   species and year range) and a timeline of observations per year.
 - A cross-country chart, grouped by region, showing how each country's sampled
-  species or observations divide among the IUCN Red List categories, a view the
-  GBIF portal does not offer. A selector narrows the chart to any subset of
-  countries. The chart also shows each country's sample size and notes that its
-  shares describe the curated sample and do not estimate national prevalence.
+  species or observations divide among the IUCN Red List categories. GBIF's
+  own Red List charts count records, so a few heavily recorded species can
+  dominate them, whereas this chart counts each species once by default. A
+  selector narrows the chart to any subset of countries. The chart also shows
+  each country's sample size and notes that its shares describe the curated
+  sample and do not estimate national prevalence.
 - A plain, sortable table of the current selection for screen-reader,
   keyboard-only and low-bandwidth users. Each status is shown in its IUCN Red
   List colour together with its abbreviation, so no information depends on
@@ -125,12 +127,16 @@ curated set stays diverse in both taxonomy and time. Each species receives a
 single IUCN category, taken from GBIF's species-level record where one exists and
 otherwise from the category most often attached to its occurrences. A species
 with no category in either source is labelled "Not assessed", so that it is not
-confused with the formal IUCN category "Not Evaluated". The sampler then adds a
-common name and a representative photograph for each species. The database also
-records how it was built, including the extraction method, year range, sampling
-caps, licences and the method used to resolve each status. The application shows
-this record in its *About & data sources* panel and writes it into every export,
-so the sample documents itself.
+confused with the formal IUCN category "Not Evaluated". The same label replaces
+a category of Extinct for a species observed alive in the decade before the
+build. Such a conflict arises when records use a name more broadly than the Red
+List does. iNaturalist, for instance, files all Galápagos giant tortoises under
+*Chelonoidis niger*, a name the Red List reserves for the extinct Floreana
+tortoise. The sampler then adds a common name and a representative photograph
+for each species. The database also records how it was built, including the
+extraction method, year range, sampling caps, licences and the method used to
+resolve each status. The application shows this record in its *About & data
+sources* panel and writes it into every export, so the sample documents itself.
 
 Unit and integration tests written with `testthat` [@testthat] cover both the
 package and the application, and a browser test written with Cypress [@cypress]

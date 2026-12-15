@@ -24,7 +24,7 @@ together: it **builds a small, license-clean, reproducible occurrence sample**
 across a set of countries (`build_sample()`), and it provides **pure,
 conservation-aware analysis functions** over the result — most notably
 `conservation_by_country()`, a per-country breakdown by IUCN Red List status
-that neither `rgbif` nor gbif.org offers directly. `rgbif` remains the tool for
+that counts species as well as records. `rgbif` remains the tool for
 raw, full-scale GBIF access; `gbifexplorer` is for a curated, teachable slice of
 it. This vignette walks the analysis side against a bundled three-country
 sample, so nothing here needs network access.
@@ -77,10 +77,11 @@ summarise_selection(filter_observations(occ, country = "Madagascar"))
 
 ## Conservation composition by country
 
-`conservation_by_country()` is the function the GBIF portal does not give you
-directly. It cross-tabulates **species** (and observations) by country and IUCN
-category, returning per-country totals and shares — and exposing the sample
-sizes needed to read those shares honestly.
+`conservation_by_country()` cross-tabulates **species** (and observations) by
+country and IUCN category, returning per-country totals and shares — and
+exposing the sample sizes needed to read those shares honestly. GBIF's own Red
+List charts count records, so a few heavily recorded species can dominate them.
+Here each species counts once in its country.
 
 ```{r}
 comp <- as.data.frame(conservation_by_country(occ))

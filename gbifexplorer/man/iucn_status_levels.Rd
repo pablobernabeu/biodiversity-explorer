@@ -15,7 +15,12 @@ the "no assessment" categories. The last two are deliberately distinct:
 \code{"Not Evaluated"} is IUCN's formal NE category (a species GBIF explicitly
 reports as not yet assessed), whereas \code{"Not assessed"} means GBIF carries no
 IUCN category for the species at all -- an honest "we don't know" rather than
-a claimed assessment. See \code{\link[=build_sample]{build_sample()}}'s per-species resolution.
+a claimed assessment. \code{"Not assessed"} also replaces a category of Extinct
+for a species observed alive in the decade before the build, since the
+records then use the name more broadly than the Red List does. iNaturalist,
+for example, files all Galapagos giant tortoises under \emph{Chelonoidis niger},
+which the Red List reserves for the extinct Floreana tortoise. See
+\code{\link[=build_sample]{build_sample()}}'s per-species resolution.
 }
 \examples{
 iucn_status_levels()

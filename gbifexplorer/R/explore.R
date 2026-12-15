@@ -89,11 +89,12 @@ summarise_selection <- function(data) {
 #' Conservation-status composition by country
 #'
 #' Cross-tabulates both species and observations by country and IUCN status,
-#' returning each country's per-status counts, totals and shares. This supports
-#' comparisons that the GBIF portal does not offer directly -- for example,
-#' which countries carry the highest proportion of threatened species -- while
-#' exposing the sample sizes needed to read those shares honestly (a "4%" from
-#' one species is not a "4%" from thirty).
+#' returning each country's per-status counts, totals and shares. GBIF's own
+#' Red List charts count records, so a few heavily recorded species can
+#' dominate them. Counting each species once answers questions such as which
+#' countries carry the highest proportion of threatened species, and the
+#' sample sizes returned alongside show how far each share can be trusted (a
+#' "4%" from one species is not a "4%" from thirty).
 #'
 #' @param data An occurrence `data.table`, e.g. from [load_occurrences()].
 #' @return A `data.table` with one row per country/status, containing `species`

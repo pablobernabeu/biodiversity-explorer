@@ -1,3 +1,17 @@
+# gbifexplorer 0.3.1
+
+* `build_sample()` no longer labels a species Extinct when the sample holds
+  recent observations of it. Records can use a name more broadly than the Red
+  List does. iNaturalist files all living Galápagos giant tortoises under
+  *Chelonoidis niger*, which the Red List reserves for the extinct Floreana
+  tortoise, so GBIF reported those sightings as Extinct. A species listed as
+  Extinct but observed alive in the ten years before the build is now labelled
+  "Not assessed". Preserved specimens do not count as evidence of a living
+  population.
+* The documentation of `conservation_by_country()` now describes GBIF's own
+  Red List charts accurately: they count records, whereas this function counts
+  each species once per country.
+
 # gbifexplorer 0.3.0
 
 * `default_taxa()` adds a Fish group, made up of the ray-finned fishes

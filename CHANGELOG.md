@@ -61,6 +61,12 @@ follow semantic versioning.
   per-occurrence annotations or to "Not assessed".
 - Removed a spurious "Extinct" classification (a common weed) that came from a
   single bad per-occurrence annotation. It is now correctly "Not Evaluated".
+- The Galápagos giant tortoise (*Chelonoidis niger*) no longer appears as
+  Extinct. Its records come from iNaturalist, which files all living Galápagos
+  giant tortoises under that name, while the Red List reserves it for the
+  extinct Floreana tortoise. Through `gbifexplorer` 0.3.1, a species that GBIF
+  lists as Extinct but which was observed alive in the decade before the build
+  is labelled "Not assessed". The committed database was corrected to match.
 
 ### Infrastructure
 
@@ -92,3 +98,9 @@ follow semantic versioning.
   now cites every entry in `references.bib`.
 - Checked each reference against its DOI, registry or publisher record. Software
   is cited at the version used.
+- The README, paper and package documentation now describe GBIF's own Red List
+  charts accurately. Those charts count records, whereas the country comparison
+  counts each species once by default.
+- Revised the submission guide in `paper/` against the current requirements of
+  Biodiversity Data Journal and the Journal of Open Source Software, and added
+  steps for citing the sample as a GBIF derived dataset.

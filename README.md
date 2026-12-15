@@ -55,7 +55,7 @@ orangutans and Brazil's Amazonian endemics.
 | **Compose filters** | Narrow by taxonomic group (birds, mammals, reptiles, amphibians, insects, plants), by conservation status and by year range. Choices update reactively so you're never offered an empty option. |
 | **Focus a species** | Pick a species to highlight its occurrences, dim the rest, fly the map to its range, and reveal a detail card with its photo, conservation badge and taxonomy. |
 | **Read the trend** | Open the timeline to see observations per year, coloured to match the species' conservation status. |
-| **Compare countries** | A view the GBIF portal doesn't offer: see how each country's sampled species split across IUCN Red List categories, grouped by region — narrow to any subset, and toggle between share of species and share of observations. Every country is labelled with its sample size (*n*), and the framing is explicit that shares describe the curated sample, not true national prevalence. |
+| **Compare countries** | See how each country's sampled species split across IUCN Red List categories, grouped by region. Narrow the chart to any subset of countries and switch between shares of species and shares of observations. GBIF's own Red List charts count records, so a few heavily recorded species can dominate them, whereas this chart counts each species once by default. Every country is labelled with its sample size (*n*), and the chart states that its shares describe the curated sample, not national prevalence. |
 | **See the numbers** | Live value boxes track observations, species, threatened-species count and the year range for the current selection. |
 | **Read status accessibly** | Conservation status uses the official IUCN Red List colours, but colour is never the only channel: every legend row, popup and badge pairs the colour with the category abbreviation (LC, NT, VU, EN, CR…). Controls carry real labels, the panels are landmarked, there's a skip-to-controls link, and the summary is a live region. Because the map itself isn't perceivable to a screen reader, **Browse observations** opens a semantic, sortable, paginated data table — a fully non-visual, low-bandwidth path through the same selection. |
 | **Share a view** | The current selection (country, groups, status, years, focused species) is encoded in the URL and restored on load, so any configured view is bookmarkable and linkable — a lecturer can hand out an exact view. A **Copy link** button puts it on the clipboard. |
@@ -116,10 +116,14 @@ build_sample("app/logic/data/biodiversity.db")   # 17 countries, seven groups, 2
    Occurrence records annotate status only sparsely, so aggregating them would
    silently mislabel assessed species such as the lion. A species GBIF holds no
    category for is labelled *"Not assessed"* instead of claiming a formal
-   assessment. A curated, balanced set is then selected per country (the
-   most-observed species in every group, *plus* threatened species kept even when
-   scarce, so charismatic rarities like the Indri are never dropped), and each
-   species is enriched with an English common name and a representative photo.
+   assessment. The same label replaces a category of Extinct for a species
+   observed alive in the decade before the build. iNaturalist, for example,
+   files all Galápagos giant tortoises under *Chelonoidis niger*, a name the Red
+   List reserves for the extinct Floreana tortoise. A curated, balanced set is
+   then selected per country (the most-observed species in every group, *plus*
+   threatened species kept even when scarce, so charismatic rarities like the
+   Indri are never dropped), and each species is enriched with an English common
+   name and a representative photo.
 3. **Load.** The result, plus a **build-provenance manifest** (`meta` table:
    extraction method, year range, curation caps, licences, resolution method), is
    written to an indexed SQLite database and `VACUUM`-ed, so the sample is
@@ -142,16 +146,18 @@ and GBIF credentials in `GBIF_USER` / `GBIF_PWD` / `GBIF_EMAIL`.
 
 The bundled sample is **17,466 observations across 463 species and six
 taxonomic groups**, drawn from **130 source datasets** and spanning 2019–2024,
-with the full spread of conservation statuses from Least Concern through
-Critically Endangered to Extinct. Per-country caps keep each country to a few
-hundred up to ~1,400 observations, so the whole database is **~8 MB**, small
-enough to commit and to run comfortably on a free Shiny host.
+with conservation statuses from Least Concern to Critically Endangered.
+Per-country caps keep each country to a few hundred up to ~1,400 observations,
+so the whole database is **~8 MB**, small enough to commit and to run
+comfortably on a free Shiny host.
 
 > **Note.** The committed database (built 2026-11-01 with `gbifexplorer` 0.2.0)
 > resolves one authoritative IUCN category per species from GBIF and carries each
 > record's **coordinate uncertainty and basis of record** (surfaced in popups and
-> the detail card, and used to fade less precise points). Because the `search`
-> method pages the live GBIF API, the exact counts shift a little on each rebuild.
+> the detail card, and used to fade less precise points). Its one Extinct label,
+> on the Galápagos giant tortoise, was corrected to *"Not assessed"* with 0.3.1
+> on 2026-12-15. Because the `search` method pages the live GBIF API, the exact
+> counts shift a little on each rebuild.
 > Since `gbifexplorer` 0.3.0, the default taxa also include fish, so a rebuild
 > covers seven groups rather than the committed sample's six.
 > The `download` method reproduces a fixed extract and mints a citable DOI.

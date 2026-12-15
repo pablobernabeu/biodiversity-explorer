@@ -49,9 +49,12 @@ megadiverse_countries <- function() {
 }
 
 # Curate the raw pull into a balanced, presentable sample (internal).
+# `alive_since` is the first year in which a record of a living organism counts
+# against a category of Extinct (ten years before the build by default).
 curate <- function(raw, vernacular_lookup, image_lookup, iucn_lookup,
                    min_obs, max_obs, max_per_group, max_per_country,
-                   min_threatened, quiet) {
+                   min_threatened, quiet,
+                   alive_since = as.integer(format(Sys.Date(), "%Y")) - 10L) {
   raw <- raw[
     !is.na(scientific_name) & nzchar(scientific_name) &
       !is.na(latitude) & !is.na(longitude) &
@@ -85,6 +88,20 @@ curate <- function(raw, vernacular_lookup, image_lookup, iucn_lookup,
   }
   raw[, iucn_category := resolve_iucn(species_key[1], iucn_category),
       by = scientific_name]
+
+  # A source can use a name more broadly than the Red List does. iNaturalist
+  # files all Galapagos giant tortoises under Chelonoidis niger, for example,
+  # while the Red List reserves that name for the extinct Floreana tortoise, so
+  # GBIF reports the iNaturalist sightings as Extinct. A species recorded alive
+  # in recent years cannot be extinct, so it gets "Not assessed" instead.
+  # Specimens are not counted as evidence, because museum material of extinct
+  # species is common.
+  alive_basis <- c("HUMAN_OBSERVATION", "MACHINE_OBSERVATION", "OBSERVATION",
+                   "LIVING_SPECIMEN")
+  seen_alive <- raw[iucn_category == "Extinct" &
+                      basis_of_record %in% alive_basis & year >= alive_since,
+                    unique(scientific_name)]
+  raw[scientific_name %in% seen_alive, iucn_category := "Not assessed"]
   threatened <- threatened_statuses()
 
   # Per-country selection: per-group leaders (backbone) always make the cut;
@@ -180,7 +197,9 @@ build_manifest <- function(method, years, licenses, min_obs, max_obs,
       as.character(max_per_group), as.character(max_per_country),
       as.character(min_threatened), as.character(n_countries),
       paste("GBIF species-API iucnRedListCategory per species;",
-            "per-occurrence mode as fallback; otherwise 'Not assessed'"),
+            "per-occurrence mode as fallback; otherwise 'Not assessed';",
+            "Extinct also becomes 'Not assessed' for a species recorded alive",
+            "in the ten years before the build"),
       if (!is.null(doi) && !is.na(doi) && nzchar(doi)) doi else "n/a (search method)"
     ),
     stringsAsFactors = FALSE
@@ -195,6 +214,11 @@ build_manifest <- function(method, years, licenses, min_obs, max_obs,
 #' balanced species set per country (per-group leaders plus threatened species);
 #' enriches each species with a common name and a representative, attributed
 #' photo; and writes an indexed SQLite database.
+#'
+#' A species that GBIF lists as Extinct but which was observed alive in the ten
+#' years before the build is labelled `"Not assessed"`. Such a conflict means
+#' that the records use the name for a broader group than the Red List does
+#' (see [iucn_status_levels()]).
 #'
 #' Two extraction methods are available (see `method`): the default `"search"`
 #' pages the public occurrence API (no account needed, but subject to rate

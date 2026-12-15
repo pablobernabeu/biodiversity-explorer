@@ -1,7 +1,8 @@
 # compare.R
 #
-# A cross-country comparison the GBIF portal does not offer: for every country,
-# how the species sampled for it split across IUCN Red List categories.
+# A cross-country comparison that counts species, where GBIF's Red List charts
+# count records: for every country, how the species sampled for it split across
+# IUCN Red List categories.
 # Countries are grouped by region (a stable, non-arbitrary ordering) and the
 # viewer can narrow to any subset. The framing is explicit that the shares
 # describe this curated sample, not true national prevalence. Shown in a modal.
