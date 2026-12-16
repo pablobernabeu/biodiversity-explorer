@@ -160,7 +160,7 @@ BRAND <- list(
   primary_d = "#0A5C4C",
   accent    = "#E8A33D", # warm amber
   ink       = "#1F2A37", # slate text
-  muted     = "#6B7A87",
+  muted     = "#5C6B77",
   paper     = "#F7F9F8",
   panel     = "#FFFFFF"
 )

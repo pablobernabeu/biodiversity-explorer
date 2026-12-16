@@ -58,6 +58,10 @@ follow semantic versioning.
 - The taxon palette now separates groups by lightness as well as hue, so it
   reads for colour-blind viewers.
 - The comparison chart no longer clips at the right edge of its window.
+- The timeline and comparison charts draw their subtitles, captions and axis
+  labels in the same darker grey as the interface. The R copy of the palette had
+  kept the lighter grey that the accessibility fixes replaced, which falls short
+  of WCAG AA contrast on white. A test now checks that the two copies agree.
 - Corrected the per-species IUCN lookup, which previously queried a GBIF endpoint
   that carries no conservation category, so most species fell back to sparse
   per-occurrence annotations or to "Not assessed".

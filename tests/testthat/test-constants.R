@@ -1,9 +1,10 @@
 box::use(
-  testthat[expect_equal, expect_identical, expect_setequal, expect_true, test_that],
+  testthat[expect_equal, expect_identical, expect_setequal, expect_true, test_path, test_that],
 )
 
 box::use(
   app/logic/constants[
+    BRAND,
     CONTINENT_LEVELS,
     COUNTRY_CONTINENT,
     COUNTRY_META,
@@ -43,6 +44,24 @@ test_that("status_label pairs a status with its abbreviation as a text channel",
 
 test_that("threatened statuses are a subset of all statuses", {
   expect_true(all(THREATENED_STATUS %in% IUCN_STATUS))
+})
+
+test_that("the R brand palette matches the stylesheet's colour tokens", {
+  # The charts draw with BRAND and the interface with these CSS properties, so a
+  # colour changed in one place only would make the two disagree.
+  scss <- readLines(test_path("..", "..", "app", "styles", "main.scss"))
+  css_color <- function(token) {
+    line <- grep(sprintf("^\\s*--bio-%s:", token), scss, value = TRUE)
+    hex <- sub(".*:\\s*#([0-9A-Fa-f]+);.*", "\\1", line)
+    if (nchar(hex) == 3) hex <- paste(rep(strsplit(hex, "")[[1]], each = 2), collapse = "")
+    toupper(paste0("#", hex))
+  }
+  tokens <- c(primary = "primary", primary_d = "primary-d", accent = "accent",
+              ink = "ink", muted = "muted", paper = "paper", panel = "panel-solid")
+  expect_setequal(names(BRAND), names(tokens))
+  for (name in names(tokens)) {
+    expect_identical(toupper(BRAND[[name]]), css_color(tokens[[name]]), info = name)
+  }
 })
 
 test_that("country metadata covers the 17 megadiverse countries with valid views", {
