@@ -95,11 +95,19 @@ follow semantic versioning.
 - CI uses `actions/checkout` v7 and `actions/setup-node` v7, both built for the
   Node.js 24 runtime, and builds the JavaScript with Node.js 24, since Node.js 20
   reached end of life in April 2026.
-- Re-snapshotted `renv.lock` against R 4.6.1 so that `renv::restore()`
-  reproduces the environment from a clean clone. The lockfile previously targeted
-  R 4.4.2.
+- Re-snapshotted `renv.lock` against R 4.6.2 so that `renv::restore()`
+  reproduces the environment from a clean clone. The lockfile previously
+  targeted R 4.4.2. rsconnect deploys from the lockfile and stops if the local
+  library differs from it, so the two must agree before a deploy. renv now
+  ignores rsconnect itself, which only the deploying machine needs.
 - `renv.lock` pins `gbifexplorer` 0.3.1 to its release commit in this
   repository, so that `renv::restore()` works from a public clone.
+- `dependencies.R` now lists `gbifexplorer`. renv takes the project's
+  dependencies from that file alone, so a fresh `renv::snapshot()` would have
+  dropped the package from the lockfile, and the deployed app with it.
+- The deployment bundle leaves out the one-time data-build script and local
+  editor settings. rsconnect reads a separate `.rscignore` in each directory,
+  so the root file's entry for `app/logic/create_database.R` had no effect.
 
 ### Documentation
 

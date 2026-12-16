@@ -1,3 +1,4 @@
+.claude
 .github
 .lintr
 .renvignore
@@ -10,6 +11,5 @@ paper
 # The gbifexplorer package is installed (from GitHub) at deploy time, not
 # bundled as source.
 gbifexplorer
-# One-time data-build script is not needed at runtime; the database it
-# generates is bundled and committed instead.
-app/logic/create_database.R
+# rsconnect reads a separate .rscignore in each directory, so the one-time
+# data-build script is excluded by app/logic/.rscignore.

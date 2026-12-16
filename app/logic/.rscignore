@@ -1,0 +1,4 @@
+.rscignore
+# The one-time data-build script is not needed at run time. The database it
+# generates is committed and bundled instead.
+create_database.R
