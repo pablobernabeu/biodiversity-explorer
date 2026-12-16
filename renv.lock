@@ -1376,15 +1376,16 @@
     },
     "terra": {
       "Package": "terra",
-      "Version": "1.9-34",
+      "Version": "1.9-60",
       "Source": "Repository",
       "Repository": "CRAN",
       "Requirements": [
         "R",
         "Rcpp",
-        "methods"
+        "methods",
+        "stats"
       ],
-      "Hash": "d8dcf526f65fbf4202cd189c15ea8bd1"
+      "Hash": "cd22fc4aa7dfa314ce7e65f1dffbea46"
     },
     "testthat": {
       "Package": "testthat",

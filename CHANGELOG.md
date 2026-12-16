@@ -85,9 +85,7 @@ follow semantic versioning.
   widget already resizes the map.
 - CI installs the GDAL, GEOS, PROJ and udunits system libraries, which `sf` and
   `terra` (both pulled in by `leaflet`) load at run time.
-- CI runs on Ubuntu 24.04, where Posit Package Manager serves a prebuilt binary
-  of the locked `terra` (1.9-34). That version no longer compiles against
-  Ubuntu 22.04's GDAL 3.4.
+- CI runs on Ubuntu 24.04, up from 22.04.
 - The Cypress end-to-end spec matches the current interface.
 - CI runs the end-to-end tests with `cypress-io/github-action` v7. Under the
   Node.js 24 runtime of GitHub's current runners, version 6 gave up at the first
@@ -102,6 +100,10 @@ follow semantic versioning.
   ignores rsconnect itself, which only the deploying machine needs.
 - `renv.lock` pins `gbifexplorer` 0.3.1 to its release commit in this
   repository, so that `renv::restore()` works from a public clone.
+- `renv.lock` pins `terra` 1.9-60, which compiles against the GDAL 3.4 of
+  Posit Connect Cloud's Ubuntu 22.04 image. Version 1.9-34 used a GDAL 3.8
+  function signature without checking the installed version, so the deployment
+  stopped while compiling it.
 - `dependencies.R` now lists `gbifexplorer`. renv takes the project's
   dependencies from that file alone, so a fresh `renv::snapshot()` would have
   dropped the package from the lockfile, and the deployed app with it.

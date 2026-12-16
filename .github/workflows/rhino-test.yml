@@ -13,8 +13,8 @@ permissions:
 jobs:
   main:
     name: Run linters and tests
-    # Posit Package Manager has Ubuntu 24.04 binaries of the locked terra, but
-    # Ubuntu 22.04's GDAL is too old to build it from source.
+    # Posit Connect Cloud runs Ubuntu 22.04, whose GDAL 3.4 is older than this
+    # runner's. A terra or sf update that passes here may still fail to deploy.
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout repo
