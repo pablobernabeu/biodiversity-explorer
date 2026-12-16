@@ -88,6 +88,9 @@ follow semantic versioning.
 - CI runs the end-to-end tests with `cypress-io/github-action` v7. Under the
   Node.js 24 runtime of GitHub's current runners, version 6 gave up at the first
   refused connection, before the app had started, where it used to wait.
+- CI uses `actions/checkout` v7 and `actions/setup-node` v7, both built for the
+  Node.js 24 runtime, and builds the JavaScript with Node.js 24, since Node.js 20
+  reached end of life in April 2026.
 - Re-snapshotted `renv.lock` against R 4.6.1 so that `renv::restore()`
   reproduces the environment from a clean clone. The lockfile previously targeted
   R 4.4.2.
