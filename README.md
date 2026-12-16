@@ -43,7 +43,7 @@ orangutans and Brazil's Amazonian endemics.
 - **Deliberately designed.** A full-bleed map under floating, frosted-glass
   panels, a cohesive palette and a consistent visual language shared between the
   map, the legend, the badges and the charts.
-- **Tested.** 220 `{testthat}` tests (157 for the app, 63 for the `gbifexplorer`
+- **Tested.** 232 `{testthat}` tests (165 for the app, 67 for the `gbifexplorer`
   package) plus a Cypress end-to-end flow, linted with `{box.linters}`, all wired
   into GitHub Actions CI.
 
@@ -178,8 +178,9 @@ sample, so it runs without network access.
 gbifexplorer/                  # reusable R package — the data engine
 └── R/
     ├── gbif.R                 # GBIF REST API helpers
-    ├── sample.R              # build_sample(): reproducible curated sampler
-    ├── explore.R             # load / filter / summarise / conservation_by_country
+    ├── download.R             # GBIF download method (one extract, with a DOI)
+    ├── sample.R               # build_sample(): reproducible curated sampler
+    ├── explore.R              # load / filter / summarise / conservation_by_country
     └── conservation.R         # IUCN status vocabulary
 
 app/                           # the Rhino reference application
@@ -194,7 +195,8 @@ app/                           # the Rhino reference application
 │   ├── summary.R              # reactive value boxes
 │   ├── timeline.R             # per-year observation chart
 │   ├── detail.R               # focused-species card
-│   └── compare.R              # cross-country conservation comparison
+│   ├── compare.R              # cross-country conservation comparison
+│   └── table.R                # sortable table of the selection, for screen readers
 └── styles/main.scss           # the design system (compiled to static/css)
 ```
 
@@ -203,11 +205,15 @@ installable, testable and citable (the package ships its own test suite), and
 the app becomes a demonstration of it rather than a monolith.
 
 **Reactive design.** A single `filtered` reactive (country + group + status +
-years) is the source of truth. The map, value boxes and timeline all derive from
-it, while a separate *species focus* drives highlighting and the detail card. The
-map is rendered once and updated through a `leafletProxy`, so the user's pan and
-zoom are never reset underneath them. The dataset is small enough to live in
-memory, so filtering is instant and the data layer stays a set of pure functions.
+years) is the source of truth. The map, value boxes, timeline and observations
+table all derive from it, while a separate *species focus* drives highlighting,
+the detail card and the timeline. The map is rendered once and updated through
+a `leafletProxy`, so the user's pan and zoom are never reset underneath them.
+The dataset is small enough to live in memory, so filtering is instant and the
+data layer stays a set of pure functions.
+
+The [technical notes](docs/TECHNICAL.md) explain these and other design
+decisions in more detail.
 
 ## Testing
 
