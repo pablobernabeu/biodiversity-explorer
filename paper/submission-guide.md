@@ -131,6 +131,8 @@ Ticked items are already in place.
 - [ ] Add the software DOI to `CITATION.cff`, the README (as a badge) and the
       paper, and set the release date in `CITATION.cff` and the version
       heading in `CHANGELOG.md`.
+- [ ] Add a `Date` field to `gbifexplorer/DESCRIPTION`. Without it,
+      `citation("gbifexplorer")` prints the year as "????".
 
 ### Repository hygiene
 
