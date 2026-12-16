@@ -110,6 +110,7 @@ follow semantic versioning.
 - The deployment bundle leaves out the one-time data-build script and local
   editor settings. rsconnect reads a separate `.rscignore` in each directory,
   so the root file's entry for `app/logic/create_database.R` had no effect.
+- The live demo now runs on Posit Connect Cloud, and the README links to it.
 
 ### Documentation
 
@@ -127,3 +128,5 @@ follow semantic versioning.
   reuse the code or check how the sample was made, and linked them from the
   README. The README's architecture tree now includes the download method and
   the observations table, and its test counts are current.
+- Copy-edited the README throughout. Its longest sentences are split, and plain
+  sentences replace its dashes and bolded labels.
