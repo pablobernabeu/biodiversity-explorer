@@ -30,6 +30,8 @@ follow semantic versioning.
   it selects.
 - The "Light" basemap uses the keyless Esri World Gray Canvas, because CartoDB
   Positron now requires an API key.
+- Each basemap credits the sources Esri lists for it today. The defaults bundled
+  with leaflet named data partners Esri no longer uses.
 - The country comparison adapts to the width of its window. The status legend
   wraps into as many columns as fit, long titles and captions wrap, and
   categories absent from the selection still show their colour key.

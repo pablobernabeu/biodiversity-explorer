@@ -19,6 +19,7 @@ box::use(
     leafletOutput,
     leafletProxy,
     pathOptions,
+    providerTileOptions,
     providers,
     renderLeaflet,
     setView
@@ -35,6 +36,17 @@ box::use(
     humanize_basis,
     status_label
   ],
+)
+
+# leaflet's bundled provider list still credits Esri's former data partners, so
+# each basemap carries the copyright text its tile service publishes today.
+ESRI_LIGHT_ATTRIBUTION <- paste(
+  "Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap",
+  "contributors, and the GIS user community"
+)
+ESRI_SATELLITE_ATTRIBUTION <- paste(
+  "Tiles &copy; Esri &mdash; Source: Esri, Vantor, Earthstar Geographics,",
+  "and the GIS User Community"
 )
 
 #' @export
@@ -115,8 +127,14 @@ map_server <- function(id, filtered, focused, selected_country,
     output$map <- renderLeaflet({
       meta <- COUNTRY_META[[req(selected_country())]]
       leaflet(options = list(zoomControl = TRUE, attributionControl = TRUE)) |>
-        addProviderTiles(providers$Esri.WorldGrayCanvas, group = "Light") |>
-        addProviderTiles(providers$Esri.WorldImagery, group = "Satellite") |>
+        addProviderTiles(
+          providers$Esri.WorldGrayCanvas, group = "Light",
+          options = providerTileOptions(attribution = ESRI_LIGHT_ATTRIBUTION)
+        ) |>
+        addProviderTiles(
+          providers$Esri.WorldImagery, group = "Satellite",
+          options = providerTileOptions(attribution = ESRI_SATELLITE_ATTRIBUTION)
+        ) |>
         addLayersControl(
           baseGroups = c("Light", "Satellite"),
           options = layersControlOptions(collapsed = TRUE)
