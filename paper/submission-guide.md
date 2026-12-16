@@ -57,7 +57,7 @@ follows.
 | Abstract (Background, New information) | Summary |
 | Introduction | Statement of need, and Comparison with existing tools |
 | Project description (Title, Design description, Funding) | The title, Functionality as the design description, and no funding |
-| Web location (URIs) | Homepage: the deployed app. Download page: the GitHub repository. |
+| Web location (URIs) | Homepage: the deployed app, <https://01a19925-65e6-fe96-506c-f72ccb522fff.share.connect.posit.cloud/>. Download page: the GitHub repository, <https://github.com/pablobernabeu/biodiversity-explorer>. |
 | Technical specification | Platform: Shiny on the Rhino framework. Programming language: R. Operational system: any that runs R. Interface language: English. |
 | Usage rights (Use license) | MIT for the code, and CC0 1.0 or CC BY 4.0 for each occurrence record |
 | Implementation (Implements specification, Audience) | Implementation and reproducibility, Data sources and licensing, and the intended users from the Statement of need |
@@ -134,6 +134,22 @@ Ticked items are already in place.
 - [ ] Add a `Date` field to `gbifexplorer/DESCRIPTION`. Without it,
       `citation("gbifexplorer")` prints the year as "????".
 
+### Live demo
+
+- [x] The app runs publicly on Posit Connect Cloud, and its address serves as
+      the homepage in ARPHA's *Web location* field.
+- [ ] Make sure the demo stays up through review. The Free plan allows 20
+      usage credits a month, and the app, set to 1 CPU and 4 GB of memory,
+      spends 1.75 credits an hour. After about 11 hours of use, the app would
+      pause until the next monthly period begins.
+- [ ] To stretch the allowance, lower the app's memory to 2 GB in its content
+      settings, which raises that to 16 hours. One R worker used under 0.5 GB
+      in a local test. A read timeout of 15 minutes, down from 60, also stops
+      idle browser tabs from spending credits.
+- [ ] Optionally, set a custom name in the same settings before submitting, so
+      that the article prints a readable address such as
+      `https://pablobernabeu-biodiversity-explorer.share.connect.posit.cloud`.
+
 ### Repository hygiene
 
 - [x] OSI-approved licence ([`LICENSE`](../LICENSE), MIT for code).
@@ -159,3 +175,6 @@ Ticked items are already in place.
   <https://docs.ropensci.org/rgbif/reference/derived_dataset.html>
 - JOSS submission requirements and review criteria:
   <https://joss.readthedocs.io/en/latest/submitting.html>
+- Posit Connect Cloud usage credits, plan limits and content settings:
+  <https://docs.posit.co/connect-cloud/user/usage.html> and
+  <https://docs.posit.co/connect-cloud/user/manage/content_settings.html>

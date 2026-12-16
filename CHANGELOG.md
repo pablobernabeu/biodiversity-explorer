@@ -122,8 +122,9 @@ follow semantic versioning.
   charts accurately. Those charts count records, whereas the country comparison
   counts each species once by default.
 - Revised the submission guide in `paper/` against the current requirements of
-  Biodiversity Data Journal and the Journal of Open Source Software, and added
-  steps for citing the sample as a GBIF derived dataset.
+  Biodiversity Data Journal and the Journal of Open Source Software. It now
+  includes steps for citing the sample as a GBIF derived dataset and for
+  keeping the live demo running through review.
 - Rewrote the technical notes in `docs/TECHNICAL.md` for readers who want to
   reuse the code or check how the sample was made, and linked them from the
   README. The README's architecture tree now includes the download method and
