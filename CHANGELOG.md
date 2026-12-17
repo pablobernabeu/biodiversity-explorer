@@ -147,8 +147,8 @@ follow semantic versioning.
   targeted R 4.4.2. rsconnect deploys from the lockfile and stops if the local
   library differs from it, so the two must agree before a deploy. renv now
   ignores rsconnect itself, which only the deploying machine needs.
-- `renv.lock` pins `gbifexplorer` 0.3.1 to its release commit in this
-  repository, so that `renv::restore()` works from a public clone.
+- `renv.lock` pins `gbifexplorer` 0.4.0 to a commit in this repository, so
+  that `renv::restore()` works from a public clone.
 - `renv.lock` pins `terra` 1.9-60, which compiles against the GDAL 3.4 of
   Posit Connect Cloud's Ubuntu 22.04 image. Version 1.9-34 used a GDAL 3.8
   function signature without checking the installed version, so the deployment

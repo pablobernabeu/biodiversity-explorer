@@ -561,15 +561,15 @@
     },
     "gbifexplorer": {
       "Package": "gbifexplorer",
-      "Version": "0.3.1",
+      "Version": "0.4.0",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "pablobernabeu",
       "RemoteRepo": "biodiversity-explorer",
       "RemoteSubdir": "gbifexplorer",
-      "RemoteRef": "f5f69a98e312c3d201e6c3736e03af8c8cfe3edf",
-      "RemoteSha": "f5f69a98e312c3d201e6c3736e03af8c8cfe3edf",
+      "RemoteRef": "5cfd95815c813ee6c6ac80197ea9721618f8b4a8",
+      "RemoteSha": "5cfd95815c813ee6c6ac80197ea9721618f8b4a8",
       "Requirements": [
         "DBI",
         "RSQLite",
@@ -578,7 +578,7 @@
         "tools",
         "utils"
       ],
-      "Hash": "3d84a9faadd1ab01e0d4a2231bf985b1"
+      "Hash": "30540e85501cc74b32a5e8fceb494692"
     },
     "ggplot2": {
       "Package": "ggplot2",
