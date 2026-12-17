@@ -27,13 +27,13 @@ box::use(
 )
 
 box::use(
-  app/logic/constants[status_label],
+  app/logic/constants[country_phrase, join_names, status_label],
 )
 
-# Column key -> header label, in display order. `filtered` is already narrowed to
-# one country, so country is omitted.
+# Column key -> header label, in display order.
 COLUMNS <- c(
   display_name  = "Species",
+  country       = "Country",
   iucn_category = "IUCN status",
   taxon_group   = "Group",
   year          = "Year",
@@ -42,15 +42,21 @@ COLUMNS <- c(
 )
 PAGE_SIZE <- 25L
 
+# The columns worth showing: the country only when there are several.
+shown_columns <- function(countries) {
+  if (length(countries) > 1) COLUMNS else COLUMNS[names(COLUMNS) != "country"]
+}
+
 #' @export
-table_ui <- function(id) {
+table_ui <- function(id, countries) {
   ns <- NS(id)
+  columns <- shown_columns(countries)
   tagList(
     div(
       class = "data-table-controls",
       selectInput(
         ns("sort_col"), "Sort by",
-        choices = setNames(names(COLUMNS), unname(COLUMNS)),
+        choices = setNames(names(columns), unname(columns)),
         selected = "display_name", width = "12rem"
       ),
       checkboxInput(ns("sort_desc"), "Descending order", value = FALSE)
@@ -68,7 +74,7 @@ table_ui <- function(id) {
 }
 
 #' @export
-table_server <- function(id, filtered) {
+table_server <- function(id, filtered, countries) {
   moduleServer(id, function(input, output, session) {
     page <- reactiveVal(1L)
 
@@ -109,17 +115,19 @@ table_server <- function(id, filtered) {
       rows <- d[idx]
       sort_col <- if (is.null(input$sort_col)) "display_name" else input$sort_col
 
-      header <- tags$tr(lapply(names(COLUMNS), function(cn) {
+      columns <- shown_columns(countries())
+      header <- tags$tr(lapply(names(columns), function(cn) {
         attrs <- list(scope = "col")
         if (identical(cn, sort_col)) {
           attrs[["aria-sort"]] <- if (isTRUE(input$sort_desc)) "descending" else "ascending"
         }
-        do.call(tags$th, c(attrs, list(COLUMNS[[cn]])))
+        do.call(tags$th, c(attrs, list(columns[[cn]])))
       }))
 
       body <- lapply(seq_len(nrow(rows)), function(i) {
         tags$tr(
           tags$th(scope = "row", rows$display_name[i]),
+          if ("country" %in% names(columns)) tags$td(rows$country[i]),
           tags$td(status_label(rows$iucn_category[i])),
           tags$td(rows$taxon_group[i]),
           tags$td(rows$year[i]),
@@ -132,7 +140,8 @@ table_server <- function(id, filtered) {
         class = "data-table",
         tags$caption(
           class = "visually-hidden",
-          "Observations in the current selection; sortable via the control above."
+          sprintf("Observations in %s; sortable via the control above.",
+                  join_names(country_phrase(countries())))
         ),
         tags$thead(header),
         tags$tbody(body)

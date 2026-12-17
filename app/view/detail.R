@@ -2,14 +2,20 @@
 #
 # The focused-species card. Hidden until the user picks a species, then it
 # fades in (top-right) with a photo, conservation badge, taxonomy and the
-# number of times the species was observed in the selected country.
+# number of times the species was observed in each country shown.
 
 box::use(
   shiny[HTML, NS, div, moduleServer, renderUI, span, tags, uiOutput],
 )
 
 box::use(
-  app/logic/constants[IUCN_COLORS, format_uncertainty, humanize_basis, status_label],
+  app/logic/constants[
+    IUCN_COLORS,
+    country_phrase,
+    format_uncertainty,
+    humanize_basis,
+    status_label
+  ],
   app/view/photo[has_photo, photo_html],
 )
 
@@ -36,16 +42,27 @@ credit_line <- function(url, creator, license) {
   sprintf("Photo © %s · %s", who, lic)
 }
 
+# '12 observations in Peru', or '12 observations in Peru, 47 in Brazil'.
+# Counts come from `shown`, so they agree with the map.
 #' @export
-detail_server <- function(id, data, focused, selected_country) {
+count_line <- function(shown, countries) {
+  n <- vapply(countries, function(name) sum(shown$country == name), integer(1))
+  each <- sprintf("%s in %s", format(n, big.mark = ",", trim = TRUE), country_phrase(countries))
+  each[1] <- sub(" in ", if (n[1] == 1) " observation in " else " observations in ", each[1])
+  paste(each, collapse = ", ")
+}
+
+#' @export
+detail_server <- function(id, data, filtered, focused, countries) {
   moduleServer(id, function(input, output, session) {
     output$card <- renderUI({
       focus <- focused()
-      if (is.null(focus) || !nzchar(focus)) return(NULL)
+      if (!nzchar(focus)) return(NULL)
 
-      rows <- data[country == selected_country() & display_name == focus]
+      rows <- data[country %in% countries() & display_name == focus]
       if (nrow(rows) == 0) return(NULL)
       record <- rows[1]
+      shown <- filtered()[display_name == focus]
 
       common <- common_name(record)
       status_color <- unname(IUCN_COLORS[record$iucn_category])
@@ -75,12 +92,14 @@ detail_server <- function(id, data, focused, selected_country) {
             class = "focus-card__meta",
             span(tags$b(record$taxon_group), " group"),
             span(tags$b(record$taxon_family), " family"),
-            span(tags$b(nrow(rows)), " observations here"),
-            # Record type + coordinate precision, when the database carries them.
-            if ("coordinate_uncertainty" %in% names(record)) {
+            span(count_line(shown, sort(unique(rows$country)))),
+            # Record type + coordinate precision describe one record, so they
+            # show only when the species has just one, and when the database
+            # carries them.
+            if (nrow(shown) == 1 && "coordinate_uncertainty" %in% names(shown)) {
               span(
-                tags$b(humanize_basis(record$basis_of_record)), " · ",
-                format_uncertainty(record$coordinate_uncertainty)
+                tags$b(humanize_basis(shown$basis_of_record)), " · ",
+                format_uncertainty(shown$coordinate_uncertainty)
               )
             }
           )

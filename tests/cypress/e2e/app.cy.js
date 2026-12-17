@@ -6,7 +6,7 @@ describe('Biodiversity Explorer', () => {
   it('renders the themed shell with the control sidebar', () => {
     cy.contains('Biodiversity Explorer').should('be.visible')
     cy.get('.sidebar').should('be.visible')
-    cy.contains('Country').should('be.visible')
+    cy.contains('.sidebar label', 'Country').should('be.visible')
     cy.contains('Conservation status').should('be.visible')
   })
 

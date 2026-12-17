@@ -1,22 +1,29 @@
 # map.R
 #
 # The map canvas. A clean Esri gray-canvas basemap carries circle markers coloured by
-# conservation status. The base map is rendered once (and recentres when the
-# country changes); markers are updated through a leafletProxy so panning and
-# zooming are never reset underneath the user. Selecting a species in the
-# filters highlights its occurrences and gently dims the rest.
+# conservation status. The base map is rendered once, and markers are updated
+# through a leafletProxy, so panning and zooming are never reset underneath the
+# user. Selecting a species in the filters highlights its occurrences and gently
+# dims the rest.
+#
+# The browser moves the map, because only it knows how much of the map the
+# panels leave free (app/js/camera.js). It also draws the country names, tells
+# which country a click falls in (app/js/land.js), and opens each popup at once,
+# then asks for its contents (app/js/popups.js). Sending every popup with its
+# marker would add about a megabyte to each change of country.
 
 box::use(
   htmltools[htmlEscape],
+  htmlwidgets[onRender],
   leaflet[
     addCircleMarkers,
     addLayersControl,
+    addMapPane,
     addProviderTiles,
     clearGroup,
-    fitBounds,
-    flyToBounds,
     layersControlOptions,
     leaflet,
+    leafletOptions,
     leafletOutput,
     leafletProxy,
     pathOptions,
@@ -25,20 +32,26 @@ box::use(
     renderLeaflet,
     setView
   ],
-  shiny[NS, moduleServer, observe, reactive, req],
+  shiny[NS, moduleServer, observe, observeEvent, reactive],
 )
 
 box::use(
   app/logic/constants[
-    COUNTRY_META,
     IUCN_COLORS,
     TAXON_COLORS,
     format_uncertainty,
     humanize_basis,
     status_label
   ],
+  app/view/country_bar[extent],
   app/view/photo[has_photo, photo_html, safe_url],
 )
+
+# The markers are spread over this many layers, each fading in and out at its
+# own time (see main.scss). The browser can fade a whole layer without
+# repainting its markers. Animating every marker by itself slowed dragging to two
+# to four frames a second on a laptop, against about 55 with the layers.
+SHIMMER_LAYERS <- 4L
 
 # leaflet's bundled provider list still credits Esri's former data partners, so
 # each basemap carries the copyright text its tile service publishes today.
@@ -127,7 +140,7 @@ build_popups <- function(rows) {
       "<div class='bio-popup__sci'>%s</div>",
       "%s",
       "<div class='bio-popup__credit'>%s</div>",
-      "<div>%s &middot; observed %s</div>",
+      "<div>%s &middot; observed %s &middot; %s</div>",
       "%s",
       "<a class='bio-popup__link' href='%s' target='_blank' rel='noopener'>",
       "View record on GBIF &rarr;</a>",
@@ -142,6 +155,7 @@ build_popups <- function(rows) {
     photos$credit,
     status_label(rows$iucn_category),
     format(rows$event_date, "%d %b %Y"),
+    htmlEscape(rows$country),
     record_line(rows),
     safe_url(rows$occurrence_url)
   )
@@ -159,36 +173,64 @@ marker_colors <- function(rows, mode) {
   }
 }
 
+# GBIF's record numbers as text. as.character() would write some of them in
+# scientific notation.
 #' @export
-map_server <- function(id, filtered, focused, selected_country,
-                       color_by = reactive("status"),
-                       reduced_motion = reactive(FALSE)) {
+record_id <- function(gbif_id) sprintf("%.0f", gbif_id)
+
+# What a popup holds until its contents arrive. The style sheet gives it the
+# size of a full popup, so the map makes room for it once.
+#' @export
+popup_placeholder <- function(gbif_id) sprintf("<p data-record=%s></p>", record_id(gbif_id))
+
+# In the exploration view, less precise records fade so "not all dots are equally
+# precise" is visible; unknown precision is its own (faint) class, never folded
+# in with the precise ones.
+#' @export
+marker_opacity <- function(rows) {
+  if (!"coordinate_uncertainty" %in% names(rows)) return(rep(0.78, nrow(rows)))
+  unc <- rows$coordinate_uncertainty
+  ifelse(is.na(unc), 0.42,
+         ifelse(unc <= 1000, 0.85,
+                ifelse(unc <= 10000, 0.62, 0.46)))
+}
+
+# The base map. It reads nothing that changes, so it is drawn only once.
+base_map <- function() {
+  map <- leaflet(options = leafletOptions(zoomControl = TRUE, attributionControl = TRUE,
+                                          minZoom = 2, worldCopyJump = TRUE)) |>
+    addProviderTiles(
+      providers$Esri.WorldGrayCanvas, group = "Light",
+      options = providerTileOptions(attribution = ESRI_LIGHT_ATTRIBUTION)
+    ) |>
+    addProviderTiles(
+      providers$Esri.WorldImagery, group = "Satellite",
+      options = providerTileOptions(attribution = ESRI_SATELLITE_ATTRIBUTION)
+    ) |>
+    addLayersControl(
+      baseGroups = c("Light", "Satellite"),
+      options = layersControlOptions(collapsed = TRUE)
+    ) |>
+    # app/js/camera.js moves to the country as soon as the map exists.
+    setView(lng = 20, lat = 10, zoom = 2) |>
+    addMapPane("still", zIndex = 390)
+  for (layer in seq_len(SHIMMER_LAYERS)) {
+    map <- addMapPane(map, paste0("shimmer", layer), zIndex = 390 + layer)
+  }
+  onRender(map, "function() { App.attachMap(this.getMap ? this.getMap() : this); }")
+}
+
+#' @export
+map_server <- function(id, data, filtered, focused, color_by = reactive("status")) {
   moduleServer(id, function(input, output, session) {
 
-    # Base map: rendered once, recentres whenever the country changes.
-    output$map <- renderLeaflet({
-      meta <- COUNTRY_META[[req(selected_country())]]
-      leaflet(options = list(zoomControl = TRUE, attributionControl = TRUE)) |>
-        addProviderTiles(
-          providers$Esri.WorldGrayCanvas, group = "Light",
-          options = providerTileOptions(attribution = ESRI_LIGHT_ATTRIBUTION)
-        ) |>
-        addProviderTiles(
-          providers$Esri.WorldImagery, group = "Satellite",
-          options = providerTileOptions(attribution = ESRI_SATELLITE_ATTRIBUTION)
-        ) |>
-        addLayersControl(
-          baseGroups = c("Light", "Satellite"),
-          options = layersControlOptions(collapsed = TRUE)
-        ) |>
-        setView(lng = meta$lng, lat = meta$lat, zoom = meta$zoom)
-    })
+    output$map <- renderLeaflet(base_map())
 
     # Markers: updated via proxy so the user's pan/zoom is preserved.
     observe({
       data    <- filtered()
       focus   <- focused()
-      has_focus <- !is.null(focus) && nzchar(focus)
+      has_focus <- nzchar(focus)
       mode    <- color_by()
 
       proxy <- leafletProxy("map", session) |>
@@ -199,21 +241,13 @@ map_server <- function(id, filtered, focused, selected_country,
 
       base <- if (has_focus) data[display_name != focus] else data
       if (nrow(base) > 0) {
-        # In the exploration view the markers gently pulse (scale + alpha) so the
-        # field reads like a radar sweep and thin clusters stay legible; while a
-        # species is focused the rest hold still and dim so they don't distract.
-        # When coordinate precision is available, less precise records fade so
-        # "not all dots are equally precise" is visible; unknown precision is its
-        # own (faint) class, never folded in with the precise ones.
-        fill_opacity <- if (has_focus) {
-          0.22
-        } else if ("coordinate_uncertainty" %in% names(base)) {
-          unc <- base$coordinate_uncertainty
-          ifelse(is.na(unc), 0.42,
-                 ifelse(unc <= 1000, 0.85,
-                        ifelse(unc <= 10000, 0.62, 0.46)))
+        # In the exploration view the markers shimmer, so the field reads like a
+        # radar sweep. While a species is focused the rest hold still and dim so
+        # they don't distract.
+        pane <- if (has_focus) {
+          "still"
         } else {
-          0.78
+          paste0("shimmer", rep_len(seq_len(SHIMMER_LAYERS), nrow(base)))
         }
         proxy <- proxy |> addCircleMarkers(
           data = base,
@@ -222,14 +256,15 @@ map_server <- function(id, filtered, focused, selected_country,
           radius = if (has_focus) 4 else 5,
           stroke = TRUE, color = "#ffffff", weight = 1,
           fillColor = marker_colors(base, mode),
-          fillOpacity = fill_opacity,
-          popup = build_popups(base),
-          options = pathOptions(className = if (has_focus) "" else "bio-ping")
+          fillOpacity = if (has_focus) 0.22 else marker_opacity(base),
+          popup = popup_placeholder(base$gbif_id),
+          options = pathOptions(pane = pane)
         )
       }
 
       if (has_focus) {
         spot <- data[display_name == focus]
+        if (nrow(spot) == 0) return()
         proxy |>
           addCircleMarkers(   # expanding radar ring emanating from the species
             data = spot,
@@ -248,19 +283,27 @@ map_server <- function(id, filtered, focused, selected_country,
             stroke = TRUE, color = "#ffffff", weight = 2,
             fillColor = marker_colors(spot, mode),
             fillOpacity = 0.95,
-            popup = build_popups(spot)
+            popup = popup_placeholder(spot$gbif_id)
           )
-        if (nrow(spot) >= 1) {
-          b <- list(lng1 = min(spot$longitude), lat1 = min(spot$latitude),
-                    lng2 = max(spot$longitude), lat2 = max(spot$latitude))
-          # Honour prefers-reduced-motion: jump to the species instead of the
-          # animated fly, which is a large, involuntary viewport motion.
-          if (isTRUE(reduced_motion())) {
-            proxy |> fitBounds(b$lng1, b$lat1, b$lng2, b$lat2)
-          } else {
-            proxy |> flyToBounds(b$lng1, b$lat1, b$lng2, b$lat2)
-          }
-        }
+      }
+    })
+
+    # Show a species when it is first focused. Later changes to the filters,
+    # the colours or the countries leave the map where the user put it.
+    observeEvent(focused(), {
+      spot <- filtered()[display_name == focused()]
+      if (nrow(spot) > 0) {
+        session$sendCustomMessage("species-focused",
+                                  list(species = focused(), bounds = extent(spot)))
+      }
+    })
+
+    # The contents of a popup, once its marker has been clicked.
+    observeEvent(input$map_record, {
+      row <- data[record_id(gbif_id) == input$map_record]
+      if (nrow(row) == 1) {
+        session$sendCustomMessage("record-popup",
+                                  list(id = input$map_record, html = build_popups(row)))
       }
     })
   })

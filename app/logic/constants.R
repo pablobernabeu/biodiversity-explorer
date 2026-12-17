@@ -98,35 +98,60 @@ COUNTRY_CONTINENT <- local({
   setNames(m$continent, m$name)
 })
 
-# Map centring for each of the 17 megadiverse countries: the genuinely
-# app-specific part (Leaflet lat/lng and an initial zoom that frames the
-# country). Continent lives in COUNTRY_CONTINENT, not here. Keys must match the
-# `name` column of gbifexplorer::megadiverse_countries(); the stopifnot below
-# fails loudly at startup if they ever drift, rather than silently dropping a
-# country from the map or the comparison.
+# Where each of the 17 megadiverse countries carries its name on the map: a point
+# (Leaflet lat/lng), the side of that point the name sits on, and a shift down
+# in pixels. The sides and shifts keep the names apart on the world map.
+# Continent lives in COUNTRY_CONTINENT, not here. Keys must match the `name`
+# column of gbifexplorer::megadiverse_countries(); the stopifnot below fails
+# loudly at startup if they ever drift, rather than silently dropping a country
+# from the map or the comparison.
+#
+# `frame` (south, west, north, east) replaces the extent of the records where
+# that extent would frame the country badly. The records from Alaska and Hawaii
+# would otherwise shrink the mainland United States, which holds the rest.
 #' @export
 COUNTRY_META <- list(
-  "Brazil"           = list(lat = -10.8, lng = -52.9, zoom = 4),
-  "Colombia"         = list(lat = 4.6,   lng = -73.5, zoom = 5),
-  "Ecuador"          = list(lat = -1.5,  lng = -78.4, zoom = 6),
-  "Peru"             = list(lat = -9.2,  lng = -74.4, zoom = 5),
-  "Venezuela"        = list(lat = 6.9,   lng = -66.3, zoom = 5),
-  "Mexico"           = list(lat = 23.6,  lng = -102.5, zoom = 5),
-  "United States"    = list(lat = 39.5,  lng = -98.0, zoom = 4),
-  "DR Congo"         = list(lat = -2.9,  lng = 23.6,  zoom = 5),
-  "South Africa"     = list(lat = -29.0, lng = 24.7,  zoom = 5),
-  "Madagascar"       = list(lat = -18.8, lng = 46.9,  zoom = 6),
-  "China"            = list(lat = 35.8,  lng = 104.2, zoom = 4),
-  "India"            = list(lat = 22.4,  lng = 79.0,  zoom = 4),
-  "Indonesia"        = list(lat = -2.5,  lng = 118.0, zoom = 4),
-  "Malaysia"         = list(lat = 4.2,   lng = 109.5, zoom = 5),
-  "Philippines"      = list(lat = 12.5,  lng = 122.0, zoom = 5),
-  "Papua New Guinea" = list(lat = -6.5,  lng = 145.5, zoom = 6),
-  "Australia"        = list(lat = -25.0, lng = 134.0, zoom = 4)
+  "Brazil"           = list(lat = -10.8, lng = -52.9,  side = "right",  dy = 14),
+  "Colombia"         = list(lat = 4.6,   lng = -73.5,  side = "left",   dy = -16),
+  "Ecuador"          = list(lat = -1.5,  lng = -78.4,  side = "left",   dy = 10),
+  "Peru"             = list(lat = -9.2,  lng = -74.4,  side = "left",   dy = 36),
+  "Venezuela"        = list(lat = 6.9,   lng = -66.3,  side = "right",  dy = -16),
+  "Mexico"           = list(lat = 23.6,  lng = -102.5, side = "left",   dy = -6),
+  "United States"    = list(lat = 39.5,  lng = -98.0,  side = "centre", dy = 0,
+                            frame = c(24.5, -125, 49.5, -66.5)),
+  "DR Congo"         = list(lat = -2.9,  lng = 23.6,   side = "centre", dy = 0),
+  "South Africa"     = list(lat = -29.0, lng = 24.7,   side = "left",   dy = 6),
+  "Madagascar"       = list(lat = -18.8, lng = 46.9,   side = "right",  dy = 0),
+  "China"            = list(lat = 35.8,  lng = 104.2,  side = "centre", dy = 0),
+  "India"            = list(lat = 22.4,  lng = 79.0,   side = "centre", dy = 0),
+  "Indonesia"        = list(lat = -2.5,  lng = 118.0,  side = "left",   dy = 28),
+  "Malaysia"         = list(lat = 4.2,   lng = 109.5,  side = "left",   dy = -4),
+  "Philippines"      = list(lat = 12.5,  lng = 122.0,  side = "right",  dy = -10),
+  "Papua New Guinea" = list(lat = -6.5,  lng = 145.5,  side = "right",  dy = 6),
+  "Australia"        = list(lat = -25.0, lng = 134.0,  side = "centre", dy = 8)
 )
 
 # Guard against the app's map metadata and the package's country list drifting.
 stopifnot(setequal(names(COUNTRY_META), names(COUNTRY_CONTINENT)))
+
+# The most countries shown at once. Three keep the map quick to drag and the
+# figures readable; 1 would switch off 'Keep' and leave one country at a time.
+#' @export
+MAX_COUNTRIES <- 3L
+
+#' @export
+# A country's name as it reads inside a sentence: 'in the Philippines'.
+country_phrase <- function(country) {
+  article <- country %in% c("DR Congo", "Philippines", "United States")
+  ifelse(article, paste("the", country), country)
+}
+
+#' @export
+# 'Brazil, Madagascar and Peru': names joined for a sentence.
+join_names <- function(x) {
+  if (length(x) < 2) return(paste(x, collapse = ""))
+  paste(paste(x[-length(x)], collapse = ", "), "and", x[length(x)])
+}
 
 # ---- Taxonomic groups ------------------------------------------------------
 

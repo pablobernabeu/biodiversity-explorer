@@ -1,11 +1,24 @@
 box::use(
-  shiny[reactive, testServer],
-  testthat[expect_equal, expect_false, expect_length, expect_match, test_that],
+  shiny[MockShinySession, reactive, reactiveVal, testServer],
+  testthat[
+    expect_equal,
+    expect_false,
+    expect_length,
+    expect_match,
+    test_that
+  ],
 )
 
 box::use(
   app/logic/constants[IUCN_COLORS, TAXON_COLORS],
-  app/view/map[build_popups, map_server, marker_colors],
+  app/view/map[
+    build_popups,
+    map_server,
+    marker_colors,
+    marker_opacity,
+    popup_placeholder,
+    record_id
+  ],
   tests/testthat/fixtures/mock_data[mock_data],
 )
 
@@ -23,6 +36,7 @@ test_that("build_popups produces one rich popup per row", {
   expect_match(popups[1], "gbif.org/occurrence/1")         # source link
   expect_match(popups[1], "A. Photographer")     # photo credit (CC attribution)
   expect_match(popups[1], "CC BY-NC 4.0")        # photo licence
+  expect_match(popups[1], "observed 01 May 2018 &middot; Madagascar")
 })
 
 test_that("build_popups shows a record's own photo and labels the species photo", {
@@ -121,58 +135,76 @@ test_that("marker_colors switches palette by colour mode", {
   expect_equal(marker_colors(data, "anything-else"), by_status)
 })
 
-# ---- map_server (smoke) ----------------------------------------------------
-
-test_that("map_server renders the base map for the selected country", {
-  testServer(
-    map_server,
-    args = list(
-      filtered = reactive(mock_data()[country == "Brazil"]),
-      focused = reactive(""),
-      selected_country = reactive("Brazil")
-    ),
-    {
-      expect_false(is.null(output$map))
-    }
-  )
+test_that("marker_opacity fades records by the precision of their coordinates", {
+  data <- mock_data()
+  expect_equal(unique(marker_opacity(data)), 0.78)  # older databases lack the field
+  data$coordinate_uncertainty <- c(50, 1000, 5000, 20000, NA, 10000)
+  expect_equal(marker_opacity(data), c(0.85, 0.85, 0.62, 0.46, 0.42, 0.62))
 })
 
-test_that("map_server handles an empty selection and a focused species", {
-  testServer(
-    map_server,
-    args = list(
-      filtered = reactive(mock_data()[country == "Madagascar"]),
-      focused = reactive("Indri (Indri indri)"),
-      selected_country = reactive("Madagascar")
-    ),
-    {
-      expect_false(is.null(output$map))
-    }
-  )
-  testServer(
-    map_server,
-    args = list(
-      filtered = reactive(mock_data()[0]),
-      focused = reactive(""),
-      selected_country = reactive("Peru")
-    ),
-    {
-      expect_false(is.null(output$map)) # base map still renders with no points
-    }
-  )
+test_that("record_id writes every GBIF number in full", {
+  # as.character(4e9) is "4e+09".
+  expect_equal(record_id(c(4e9, 5027841233, 1)), c("4000000000", "5027841233", "1"))
+  expect_equal(popup_placeholder(4e9), "<p data-record=4000000000></p>")
 })
 
-test_that("map_server accepts a colour-by-taxon mode", {
-  testServer(
-    map_server,
-    args = list(
-      filtered = reactive(mock_data()[country == "Brazil"]),
-      focused = reactive(""),
-      selected_country = reactive("Brazil"),
-      color_by = reactive("taxon")
-    ),
-    {
+# ---- map_server ------------------------------------------------------------
+
+map_args <- function(filtered, focused = "", mode = "status") {
+  list(data = mock_data(), filtered = filtered, focused = reactive(focused),
+       color_by = reactive(mode))
+}
+
+test_that("map_server draws the base map whatever the selection", {
+  no_records <- map_args(reactive(mock_data()[0]))
+  one_country <- map_args(reactive(mock_data()[country == "Brazil"]))
+  focused <- map_args(reactive(mock_data()), "Indri (Indri indri)", "taxon")
+  for (args in list(no_records, one_country, focused)) {
+    testServer(map_server, args = args, {
       expect_false(is.null(output$map))
+    })
+  }
+})
+
+# A session that keeps the calls the server sends to the map in the browser.
+recording_session <- function() {
+  session <- MockShinySession$new()
+  session$userData$calls <- list()
+  unlockBinding("sendCustomMessage", session)
+  session$sendCustomMessage <- function(type, message) {
+    if (type == "leaflet-calls") {
+      session$userData$calls <- c(session$userData$calls, message$calls)
     }
-  )
+  }
+  session
+}
+
+# How many markers each call has drawn since the last look.
+markers_drawn <- function(session) {
+  calls <- Filter(function(call) call$method == "addCircleMarkers", session$userData$calls)
+  session$userData$calls <- list()
+  vapply(calls, function(call) length(call$args[[1]]), integer(1))
+}
+
+test_that("map_server draws a marker for every record, and once more for a focus", {
+  selection <- reactiveVal(mock_data()[country == "Brazil"])
+  focus <- reactiveVal("")
+  args <- list(data = mock_data(), filtered = selection, focused = focus)
+  testServer(map_server, args = args, {
+    session$flushReact()
+    expect_equal(markers_drawn(session), 3L)
+
+    selection(mock_data())
+    session$flushReact()
+    expect_equal(markers_drawn(session), 6L)
+
+    focus("Indri (Indri indri)")
+    session$flushReact()
+    # The other records, a ring around the species, and its dot.
+    expect_equal(markers_drawn(session), c(5L, 1L, 1L))
+
+    selection(mock_data()[0])
+    session$flushReact()
+    expect_equal(markers_drawn(session), integer(0))
+  }, session = recording_session())
 })

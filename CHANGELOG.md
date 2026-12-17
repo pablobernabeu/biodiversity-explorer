@@ -8,6 +8,18 @@ follow semantic versioning.
 
 ### Added
 
+- Countries can be chosen on the map, with a click on a country's name or
+  anywhere on its land. Dragging, zooming and double-clicking the sea never
+  change the country. The 'Country' list still works and always agrees with the
+  map.
+- A bar above the map names the countries shown. After a change of country, it
+  offers to go back or to keep the previous country as well, up to three at
+  once. The figures, the timeline, the species card and the observations table
+  then give each country separately, because the samples are capped and cannot
+  be added up. 'World map' zooms out to all 17 countries, or on a phone to as
+  many as fit around the countries shown.
+- Links, CSV exports and the country comparison carry several countries. Links
+  made before still work.
 - Years range slider. The map, summary, timeline, data table and country
   comparison all respect the selected window. A narrowed range travels in the
   shareable link, and the CSV export header records it.
@@ -36,6 +48,19 @@ follow semantic versioning.
 
 ### Changed
 
+- Filters stay in place when the country changes. If no record matches them, the
+  map says so and offers to clear them. A focused species also stays while the
+  new country has records of it, and the app says when it does not.
+- The map moves only when a newly chosen country would otherwise be out of sight
+  or too small, and it keeps clear of the panels.
+- The dots on the map now fade gently in and out in four groups. They used to
+  swell one by one, which slowed dragging to between two and four frames a
+  second on a laptop, against about 55 now. The swelling also hid the fainter
+  shade of the less precise records, which now shows.
+- The contents of a popup are sent when it is opened. A change of country used
+  to send every popup in advance, so it now takes about a tenth of the data.
+- On phones, the controls and the colour key start closed, so the map is visible
+  from the start.
 - The main dropdown is labelled "Country" (previously "Region"), which is what
   it selects.
 - The "Light" basemap uses the keyless Esri World Gray Canvas, because CartoDB
@@ -58,10 +83,16 @@ follow semantic versioning.
 
 ### Fixed
 
+- A link to a focused species opens with that species in focus. The species
+  could be dropped while the lists were still loading.
 - Species photos come, wherever possible, from those that the iNaturalist
   community curated for each species, through `gbifexplorer` 0.4.0. The sampler
   used to take the first photo that GBIF returned, which could show a museum
   specimen or a dead animal, as it did for the Asiatic toad.
+- In a short window, the species card cut off its last lines, with the number of
+  observations. Its photo is now shorter there, and the card scrolls.
+- The colour legend stays in its corner when the species card opens. It used to
+  jump to the left.
 - Photos in the popups take a fixed height, so a tall photo no longer pushes the
   top of the popup off the map.
 - Names, credits and links that come from outside contributors are escaped
@@ -71,8 +102,8 @@ follow semantic versioning.
   panels.
 - Accessibility fixes from the final review. Muted labels now clear WCAG AA
   contrast. Reduced-motion preferences also cover the entrance animations, hover
-  effects and the map fly-to. The sidebar toggle exposes its expanded state, copy
-  buttons announce "Copied!", and charts carry text alternatives.
+  effects and the map fly-to. The sidebar toggle exposes its expanded state,
+  copy buttons announce "Copied!", and charts carry text alternatives.
 - The taxon palette now separates groups by lightness as well as hue, so it
   reads for colour-blind viewers.
 - The comparison chart no longer clips at the right edge of its window.
@@ -80,9 +111,9 @@ follow semantic versioning.
   labels in the same darker grey as the interface. The R copy of the palette had
   kept the lighter grey that the accessibility fixes replaced, which falls short
   of WCAG AA contrast on white. A test now checks that the two copies agree.
-- Corrected the per-species IUCN lookup, which previously queried a GBIF endpoint
-  that carries no conservation category, so most species fell back to sparse
-  per-occurrence annotations or to "Not assessed".
+- Corrected the per-species IUCN lookup, which previously queried a GBIF
+  endpoint that carries no conservation category, so most species fell back to
+  sparse per-occurrence annotations or to "Not assessed".
 - Removed a spurious "Extinct" classification (a common weed) that came from a
   single bad per-occurrence annotation. It is now correctly "Not Evaluated".
 - The Galápagos giant tortoise (*Chelonoidis niger*) no longer appears as
@@ -109,8 +140,8 @@ follow semantic versioning.
   Node.js 24 runtime of GitHub's current runners, version 6 gave up at the first
   refused connection, before the app had started, where it used to wait.
 - CI uses `actions/checkout` v7 and `actions/setup-node` v7, both built for the
-  Node.js 24 runtime, and builds the JavaScript with Node.js 24, since Node.js 20
-  reached end of life in April 2026.
+  Node.js 24 runtime, and builds the JavaScript with Node.js 24, since Node.js
+  20 reached end of life in April 2026.
 - Re-snapshotted `renv.lock` against R 4.6.2 so that `renv::restore()`
   reproduces the environment from a clean clone. The lockfile previously
   targeted R 4.4.2. rsconnect deploys from the lockfile and stops if the local

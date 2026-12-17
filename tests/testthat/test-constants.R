@@ -1,4 +1,5 @@
 box::use(
+  jsonlite[fromJSON],
   testthat[expect_equal, expect_identical, expect_setequal, expect_true, test_path, test_that],
 )
 
@@ -12,8 +13,10 @@ box::use(
     IUCN_COLORS,
     IUCN_STATUS,
     THREATENED_STATUS,
+    country_phrase,
     format_uncertainty,
     humanize_basis,
+    join_names,
     status_label
   ],
 )
@@ -70,7 +73,8 @@ test_that("country metadata covers the 17 megadiverse countries with valid views
   for (meta in COUNTRY_META) {
     expect_true(is.numeric(meta$lat) && abs(meta$lat) <= 90)
     expect_true(is.numeric(meta$lng) && abs(meta$lng) <= 180)
-    expect_true(is.numeric(meta$zoom) && meta$zoom > 0)
+    expect_true(meta$side %in% c("left", "right", "centre"))
+    expect_true(is.numeric(meta$dy))
   }
 })
 
@@ -84,4 +88,21 @@ test_that("country -> continent comes from one source and matches the map metada
     CONTINENT_LEVELS,
     c("South America", "North America", "Africa", "Asia", "Oceania")
   )
+})
+
+test_that("country names read naturally inside a sentence", {
+  expect_equal(country_phrase(c("Peru", "Philippines")), c("Peru", "the Philippines"))
+  expect_true(all(sub("^the ", "", country_phrase(names(COUNTRY_META))) == names(COUNTRY_META)))
+  expect_equal(join_names("Peru"), "Peru")
+  expect_equal(join_names(c("Brazil", "Peru")), "Brazil and Peru")
+  expect_equal(join_names(c("Brazil", "India", "Peru")), "Brazil, India and Peru")
+})
+
+test_that("the outlines behind the map cover the same countries", {
+  shapes <- fromJSON(test_path("..", "..", "app", "static", "data", "country-shapes.json"),
+                     simplifyVector = FALSE)
+  expect_setequal(names(shapes), names(COUNTRY_META))
+  # Each ring is a flat list of lng, lat pairs.
+  sizes <- lengths(unlist(shapes, recursive = FALSE))
+  expect_true(all(sizes %% 2 == 0 & sizes >= 8))
 })

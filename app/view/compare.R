@@ -90,7 +90,8 @@ wrap_to_width <- function(text, width, char_px) {
 }
 
 #' @export
-compare_ui <- function(id) {
+# `selected` gives the countries to start with; none means all of them.
+compare_ui <- function(id, selected = NULL) {
   ns <- NS(id)
   tagList(
     div(class = "section-label", "Countries to compare"),
@@ -98,7 +99,7 @@ compare_ui <- function(id) {
       ns("countries"),
       label = NULL,
       choices = COUNTRY_CHOICES,
-      selected = character(0),
+      selected = selected,
       multiple = TRUE,
       width = "100%",
       options = list(

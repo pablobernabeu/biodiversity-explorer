@@ -39,4 +39,7 @@ retains its original licence:
     deployed application is intended for non-commercial, educational and
     research use.
 
-  * Basemaps are © OpenStreetMap contributors and © CARTO.
+  * Basemaps are © Esri and © OpenStreetMap contributors.
+
+  * Country outlines (app/static/data/country-shapes.json) are simplified from
+    Natural Earth, which is in the public domain.

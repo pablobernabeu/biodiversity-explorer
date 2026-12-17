@@ -146,22 +146,89 @@ each build.
 
 The app is built on Appsilon's Rhino framework. Its `box` modules keep the pure
 functions in `app/logic` apart from the Shiny modules in `app/view`. The map,
-summary, timeline and table all read the current selection of country,
+summary, timeline and table all read the current selection of countries,
 taxonomic groups, statuses and years from one reactive expression. The country
-comparison shows every country's mix of conservation statuses, so it applies
-only the group and year filters. A separate species focus drives the highlight
-on the map, the detail card and the timeline.
+comparison shows the mix of conservation statuses in every country, or in any
+the reader picks, so it applies only the group and year filters. A separate
+species focus drives the highlight on the map, the detail card and the timeline.
 
-The map is drawn once and recentres when the country changes. Other changes to
-the selection go through a Leaflet proxy, which redraws only the markers and
-leaves the reader's pan and zoom as they were. The less precise a record's
-coordinates, the fainter its marker. Imprecise records thus stay visible
-without carrying equal weight. Each basemap credits the sources that Esri
-currently lists for its tiles.
+The map is drawn once. Changes to the selection go through a Leaflet proxy,
+which redraws only the markers and leaves the reader's pan and zoom as they
+were. The less precise a record's coordinates, the fainter its marker. Imprecise
+records thus stay visible without carrying equal weight. Each basemap credits
+the sources that Esri currently lists for its tiles.
+
+### Choosing countries on the map
+
+Countries can be chosen on the map or in the list. A click on a country's name
+or land shows that country alone, as the list does. The click cannot also mean
+'add this country', because a stray click would then crowd the map. The bar
+above the map offers that as a second step instead, with a button that keeps the
+previous countries and another that goes back to them. Going back restores the
+view and the focused species too.
+
+A map also receives many clicks that are not choices, so the app sets these
+apart:
+
+- A drag never chooses a country, even when it starts on a country's name.
+- A click that closes a popup or an open list does only that, and so does a
+  press that stops a gliding map.
+- A click on a country already shown does not remove it. Only the button in the
+  bar does.
+- The second click of a double click is ignored, on the map and in the bar,
+  because the first one may have put something else under the pointer.
+- A click on the sea or on another country changes nothing. The first time, a
+  line of text explains which countries can be clicked.
+
+At most three countries can be on the map at once. With more, the map and the
+charts would be hard to read. The figures are given for each country and never
+added up, because the sample holds a capped number of species and records for
+each.
+
+The browser holds the choice of countries, in two ordinary Shiny inputs: the
+list, and a hidden list for the other countries on the map. The server reads
+them and never writes to them, so the map and the list cannot chase each other.
+The scripts are in [`app/js`](../app/js). `selection.js` decides what each
+action does, `bar.js` draws the bar, `land.js` handles clicks on the map and
+`camera.js` moves it. The camera stays still if at least half of the chosen
+country is in view and large enough to look at. When it does move, it keeps
+clear of the panels.
+
+A small screen cannot show two opposite sides of the world at once, and a view
+halfway between two distant countries would show neither. In that case, the
+camera frames the country chosen last, with any other that fits beside it, and
+the bar says that the rest are a press away. That line floats over the map, so
+that no button moves from under a finger when it goes.
+
+To tell which country a click falls in, the browser checks it against outlines
+from Natural Earth (1:50m, version 5.1.2, public domain).
+[`create_country_shapes.R`](../app/logic/create_country_shapes.R) reduces them
+to the 17 countries and simplifies them to 113 KB. The outlines are never drawn.
+Natural Earth shows which state controls a territory in practice, and using its
+outlines takes no position on disputed borders.
+
+### Keeping the map quick
+
+Two changes in December 2026 kept the map usable with several countries on it.
+The markers used to swell one by one, like a radar sweep, and the browser had to
+repaint each of them in every frame. They now sit on four layers that fade in
+and out at different times, which the graphics processor can do without
+repainting. On a laptop with integrated graphics, dragging the map of Madagascar
+(1,057 markers) rose from between two and four frames a second to about 55.
+With three large countries on the map, it stayed at 53.
+
+A popup now asks for its contents when it opens. Before, every popup was sent
+along with its marker. Before compression, the messages for the first view fell
+from 981 to 94 KB, and those for a change from Madagascar to Australia from
+1,266 to 114 KB.
+
+### Accessibility and sharing
 
 A full-screen map is of little use to someone with a screen reader, so the same
 selection is also available as a sortable, paginated HTML table in a dialogue
-box. A live region announces the table's summary as it changes. The legend,
+box. A live region announces the table's summary as it changes. The list and the
+bar above the map do everything that a click on a country does, and the bar
+announces which countries are shown. The legend,
 popups and detail card name each conservation status in text beside its
 colour, which also helps colour-blind readers. Animations, including the map's
 fly-to, are switched off for anyone whose system asks for reduced motion.
@@ -182,8 +249,9 @@ The package and the app each have a testthat suite. The package suite runs on
 mock data and needs no network access. It covers curation, photo selection,
 filtering, summaries and licence normalisation. The app suite exercises every
 Shiny module with `shiny::testServer()` and checks the schema of the bundled
-database. It fails if any bundled occurrence carries a licence other than CC0
-or CC BY, or if any record photo lacks a Creative Commons licence. It also fails
-if more than a tenth of the photos show dead animals. A Cypress test drives the
-running app in a browser. GitHub Actions runs the linters, both
-suites and the Cypress test on every push to `main` and on every pull request.
+database. It fails if any bundled occurrence carries a licence other than CC0 or
+CC BY, or if any record photo lacks a Creative Commons licence. It also fails if
+more than a tenth of the photos show dead animals. Two Cypress specs drive the
+running app in a browser, and one of them covers the choice of countries. GitHub
+Actions runs the linters, both suites and the Cypress specs on every push to
+`main` and on every pull request.

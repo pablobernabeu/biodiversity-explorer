@@ -2,7 +2,7 @@
 #
 # Application core. Loads the bundled data once, builds the themed shell (a
 # full-bleed map under floating, frosted-glass panels) and wires the filter,
-# map, summary, detail and timeline modules together.
+# country bar, map, summary, detail and timeline modules together.
 
 box::use(
   bslib[bs_theme, font_collection, page_fillable],
@@ -21,6 +21,7 @@ box::use(
     moduleServer,
     observe,
     observeEvent,
+    outputOptions,
     radioButtons,
     reactive,
     renderUI,
@@ -34,7 +35,15 @@ box::use(
 )
 
 box::use(
-  app/logic/constants[BRAND, IUCN_COLORS, IUCN_STATUS, TAXON_COLORS, status_label],
+  app/logic/constants[
+    BRAND,
+    IUCN_COLORS,
+    IUCN_STATUS,
+    TAXON_COLORS,
+    country_phrase,
+    join_names,
+    status_label
+  ],
   app/logic/load_data[
     default_db_path,
     filter_observations,
@@ -42,6 +51,7 @@ box::use(
     load_meta
   ],
   app/view/compare[compare_server, compare_ui],
+  app/view/country_bar[country_bar_server, country_bar_ui, start_script],
   app/view/detail[detail_server, detail_ui],
   app/view/filters[filters_server, filters_ui],
   app/view/map[map_server, map_ui],
@@ -116,16 +126,24 @@ legend_rows <- function(items, colors, labeller) {
 
 # The legend panel: a toggle that recolours the whole map (by conservation
 # status or by taxonomic group) above the swatch list for the active mode. The
-# swatch list itself is rendered reactively in the server (output "legend").
+# swatch list itself is rendered reactively in the server (output "legend"). On
+# phones the panel folds away under the 'Colour key' button (see main.scss).
 legend_panel <- function(ns) {
   tags$section(
     class = "legend glass", `aria-label` = "Map colour legend",
-    radioButtons(
-      ns("color_by"), label = "Colour points by", inline = TRUE,
-      choices = c("Conservation status" = "status", "Taxonomic group" = "taxon"),
-      selected = "status"
+    tags$button(
+      class = "legend__toggle", type = "button", `aria-expanded` = "false",
+      `aria-controls` = ns("legend_body"), "Colour key"
     ),
-    uiOutput(ns("legend"))
+    div(
+      id = ns("legend_body"), class = "legend__body",
+      radioButtons(
+        ns("color_by"), label = "Colour points by", inline = TRUE,
+        choices = c("Conservation status" = "status", "Taxonomic group" = "taxon"),
+        selected = "status"
+      ),
+      uiOutput(ns("legend"))
+    )
   )
 }
 
@@ -254,7 +272,13 @@ about_modal <- function(ns) {
           "Creative Commons licence are shown, and many of them forbid ",
           "commercial use."
         ))),
-        tags$li(HTML("<b>Basemaps —</b> © Esri and © OpenStreetMap contributors."))
+        tags$li(HTML("<b>Basemaps —</b> © Esri and © OpenStreetMap contributors.")),
+        tags$li(HTML(paste0(
+          "<b>Country outlines —</b> ",
+          "<a href='https://www.naturalearthdata.com/' target='_blank' ",
+          "rel='noopener'>Natural Earth</a>. They only tell the map which ",
+          "country you click, and are not drawn."
+        )))
       ),
       tags$h5("Permitted use"),
       tags$p(HTML(paste0(
@@ -317,16 +341,6 @@ ui <- function(id) {
     theme = app_theme(),
     title = "Biodiversity Explorer — Megadiverse Countries",
     font_links,
-    tags$script(HTML(sprintf(
-      paste0(
-        "$(document).on('shiny:connected', function() {",
-        "if (window.matchMedia) {",
-        "Shiny.setInputValue('%s', ",
-        "window.matchMedia('(prefers-reduced-motion: reduce)').matches);",
-        "}});"
-      ),
-      ns("reduced_motion")
-    ))),
     tags$a(href = "#controls", class = "skip-link", "Skip to controls"),
     div(class = "map-canvas", role = "region",
         `aria-label` = "Map of species occurrences",
@@ -334,22 +348,23 @@ ui <- function(id) {
           class = "visually-hidden",
           paste("Interactive map of the selected occurrences. For a non-visual,",
                 "sortable list of the same data, use the Browse observations",
-                "button in the controls panel.")
+                "button in the controls panel. To change country, use the",
+                "Country list there.")
         ),
         map_ui(ns("map"))),
     div(
       class = "app-overlay",
       tags$button(
         class = "sidebar-toggle", type = "button",
-        `aria-label` = "Show or hide the controls panel",
+        # It starts with the word that the button shows on phones.
+        `aria-label` = "Filters: show or hide the controls panel",
         `aria-expanded` = "true", `aria-controls` = "controls",
         title = "Show / hide controls",
-        onclick = paste0(
-          "var hidden = document.body.classList.toggle('controls-hidden');",
-          "this.setAttribute('aria-expanded', String(!hidden));"
-        ),
-        icon("angles-left")
+        icon("angles-left"),
+        # Shown on phones, where the panel starts closed.
+        span(class = "sidebar-toggle__label", "Filters")
       ),
+      country_bar_ui(ns("countries")),
       tags$section(
         id = "controls", tabindex = "-1",
         `aria-label` = "Filters and summary",
@@ -408,26 +423,23 @@ ui <- function(id) {
       div(class = "welcome-card__title", "Welcome"),
       tags$p(
         paste(
-          "Explore species occurrences across the 17 megadiverse countries.",
-          "Pick a country, filter by taxonomic group, conservation status or",
-          "years, or focus a single species. Dot colour shows IUCN Red List",
-          "status (legend, lower right), where you can also recolour the map by",
-          "taxonomic group."
+          "Explore species records from the 17 megadiverse countries. To see a",
+          "country, click it on the map or pick it from the list. You can then",
+          "filter by taxonomic group, conservation status or years, or focus on",
+          "one species. Click any dot for details. Dot colour shows IUCN Red",
+          "List status (legend, lower right), where you can also recolour the",
+          "map by taxonomic group."
         )
       ),
-      tags$button(
-        type = "button", class = "btn-bio welcome-card__dismiss",
-        onclick = paste0(
-          "document.getElementById('welcome-card').style.display='none';",
-          "try{localStorage.setItem('bioxWelcomeDismissed','1')}catch(e){}"
-        ),
-        "Got it"
+      div(
+        class = "welcome-card__actions",
+        tags$button(type = "button", class = "btn-bio welcome-card__world",
+                    "Open the world map"),
+        tags$button(type = "button", class = "btn-ghost welcome-card__dismiss",
+                    "Got it")
       )
     ),
-    tags$script(HTML(paste0(
-      "try{if(localStorage.getItem('bioxWelcomeDismissed')){",
-      "document.getElementById('welcome-card').style.display='none';}}catch(e){}"
-    )))
+    start_script(biodiversity_data)
   )
 }
 
@@ -453,8 +465,7 @@ server <- function(id) {
     # species); the species selector then focuses one of them.
     filtered <- reactive({
       out <- filter_observations(
-        biodiversity_data,
-        country = filters$country(),
+        biodiversity_data[country %in% filters$countries()],
         groups  = filters$groups(),
         status  = filters$status()
       )
@@ -472,9 +483,6 @@ server <- function(id) {
     # legend in step with the active mode.
     color_by <- reactive(if (is.null(input$color_by)) "status" else input$color_by)
 
-    # Whether the viewer prefers reduced motion (set from the client on connect);
-    # used to replace the animated map fly-to with an instant jump.
-    reduced_motion <- reactive(isTRUE(input$reduced_motion))
     output$legend <- renderUI({
       if (identical(color_by(), "taxon")) {
         present <- intersect(names(TAXON_COLORS), unique(biodiversity_data$taxon_group))
@@ -484,21 +492,25 @@ server <- function(id) {
         legend_rows(present, IUCN_COLORS, status_label)
       }
     })
+    # The legend starts folded on phones, and should be ready when it opens.
+    outputOptions(output, "legend", suspendWhenHidden = FALSE)
 
-    map_server("map", filtered, filters$species, filters$country, color_by,
-               reduced_motion)
-    summary_server("summary", filtered)
-    detail_server("detail", biodiversity_data, filters$species, filters$country)
-    timeline_server("timeline", filtered, filters$species)
+    map_server("map", biodiversity_data, filtered, filters$species, color_by)
+    country_bar_server("countries", filtered, filters$countries,
+                       filters$lost_focus, filters$clear)
+    summary_server("summary", filtered, filters$countries)
+    detail_server("detail", biodiversity_data, filtered, filters$species,
+                  filters$countries)
+    timeline_server("timeline", filtered, filters$species, filters$countries)
     compare_server("compare", compare_data)
-    table_server("table", filtered)
+    table_server("table", filtered, filters$countries)
 
     # Reflect the current selection in the URL so any view is shareable and
     # bookmarkable; the filters module restores this state on load.
     year_full <- range(biodiversity_data$year)
-    observe({
+    view_query <- reactive({
       parts <- c(
-        country = filters$country(),
+        country = paste(filters$countries(), collapse = ","),
         groups  = paste(filters$groups(), collapse = ","),
         status  = paste(filters$status(), collapse = ","),
         species = filters$species()
@@ -512,15 +524,15 @@ server <- function(id) {
         parts <- c(parts, years = paste(yr, collapse = ","))
       }
       parts <- parts[!is.na(parts) & nzchar(parts)]
-      query <- if (length(parts)) {
+      if (length(parts)) {
         paste0("?", paste0(names(parts), "=",
                            vapply(parts, utils::URLencode, character(1), reserved = TRUE),
                            collapse = "&"))
       } else {
         "?"
       }
-      updateQueryString(query, mode = "replace")
     })
+    observe(updateQueryString(view_query(), mode = "replace"))
 
     observeEvent(input$view_timeline, {
       showModal(modalDialog(
@@ -533,7 +545,10 @@ server <- function(id) {
 
     observeEvent(input$compare_countries, {
       showModal(modalDialog(
-        compare_ui(ns("compare")),
+        # Several countries on the map are the natural ones to start with.
+        compare_ui(ns("compare"), selected = if (length(filters$countries()) > 1) {
+          filters$countries()
+        }),
         size = "xl",
         easyClose = TRUE,
         footer = modalButton("Close")
@@ -542,8 +557,8 @@ server <- function(id) {
 
     observeEvent(input$view_table, {
       showModal(modalDialog(
-        title = "Observations in the current selection",
-        table_ui(ns("table")),
+        title = paste("Observations in", join_names(country_phrase(filters$countries()))),
+        table_ui(ns("table"), filters$countries()),
         size = "l",
         easyClose = TRUE,
         footer = modalButton("Close")
@@ -562,8 +577,8 @@ server <- function(id) {
     # the data stays attributable wherever it travels.
     output$download_data <- downloadHandler(
       filename = function() {
-        slug <- gsub("[^a-z]+", "-", tolower(filters$country()))
-        sprintf("biodiversity-explorer_%s.csv", slug)
+        slugs <- gsub("[^a-z]+", "-", tolower(filters$countries()))
+        sprintf("biodiversity-explorer_%s.csv", paste(slugs, collapse = "_"))
       },
       content = function(file) {
         selection <- filtered()
@@ -589,7 +604,7 @@ server <- function(id) {
                 "give the attribution,"),
           "# and the matching _shows_dead columns mark photos of dead animals.",
           sprintf("# Selection: country=%s; groups=%s; status=%s; years=%s; rows=%d",
-                  filters$country(), groups, status,
+                  paste(filters$countries(), collapse = "|"), groups, status,
                   paste(filters$years(), collapse = "-"), nrow(selection))
         )
         if (!is.null(app_meta)) {

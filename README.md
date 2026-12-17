@@ -17,7 +17,7 @@ Between them, these countries hold most of Earth's species.
 </p>
 
 Every dot is a real observation, coloured by
-[IUCN Red List](https://www.iucnredlist.org/) conservation status. Pick any of
+[IUCN Red List](https://www.iucnredlist.org/) conservation status. Click any of
 the 17 countries and the wash of green, amber and red sums up its conservation
 story, from Madagascar's threatened lemurs to Indonesia's orangutans and
 Brazil's Amazonian endemics.
@@ -43,7 +43,7 @@ Brazil's Amazonian endemics.
   hand-written SCSS.
 - A full-bleed map sits under floating, frosted-glass panels, and the map, the
   legend, the badges and the charts share one palette and visual language.
-- The project carries 368 `{testthat}` tests (209 for the app, 159 for the
+- The project carries 464 `{testthat}` tests (305 for the app, 159 for the
   `gbifexplorer` package) and a Cypress end-to-end flow. GitHub Actions runs
   them, together with the `{box.linters}` checks.
 
@@ -53,16 +53,22 @@ The app opens on Madagascar, with the controls in a panel beside the map.
 
 | | |
 |---|---|
-| **Explore by country** | Choose from the 17 megadiverse countries, and the map recentres and every control updates to what's available there. |
-| **Compose filters** | Narrow by taxonomic group (birds, mammals, reptiles, amphibians, insects, plants), by conservation status and by year range. Choices update reactively so you're never offered an empty option. |
+| **Explore by country** | Click a country on the map, by its name or anywhere on its land, or choose it from the list. Dragging and zooming only explore, and never change the country. |
+| **Keep countries side by side** | A click shows one country. A bar above the map then offers to go back, so a stray click costs nothing, or to keep the previous country as well. Up to three countries can be on the map at once, and each keeps its own figures, because their samples cannot be added up. |
+| **Compose filters** | Narrow by taxonomic group (birds, mammals, reptiles, amphibians, insects, plants), by conservation status and by year range. The lists offer what occurs in the countries shown. Your filters stay when you change country, and if nothing matches them there, the map says so and offers to clear them. |
 | **Focus a species** | Pick a species to highlight its occurrences, dim the rest, fly the map to its range, and reveal a detail card with its photo, conservation badge and taxonomy. |
 | **Inspect a record** | Click a point to see the photo taken with that record, its date and type, how precise its coordinates are and a link to the record on GBIF. A record without a photo of its own shows the species photo, labelled as such, and records of organisms found dead say so. A photo of a dead animal stays covered until you click to see it. |
-| **Read the trend** | Open the timeline to see observations per year, coloured to match the species' conservation status. |
+| **Read the trend** | Open the timeline to see observations per year, coloured to match the species' conservation status. Several countries appear one above the other on the same scale. |
 | **Compare countries** | See how each country's sampled species split across IUCN Red List categories, grouped by region. Narrow the chart to any subset of countries and switch between shares of species and shares of observations. GBIF's own Red List charts count records, so a few heavily recorded species can dominate them, whereas this chart counts each species once by default. Every country is labelled with its sample size (*n*), and the chart states that its shares describe the curated sample, not national prevalence. |
 | **See the numbers** | Live value boxes track observations, species, threatened-species count and the year range for the current selection. |
-| **Read status accessibly** | Conservation status uses the official IUCN Red List colours, but colour is never the only channel. Every legend row, popup and badge pairs the colour with the category abbreviation (LC, NT, VU, EN, CR…). Controls carry real labels, the panels are landmarked, there's a skip-to-controls link, and the summary is a live region. Because the map itself isn't perceivable to a screen reader, **Browse observations** opens a semantic, sortable, paginated data table, which gives a non-visual, low-bandwidth path through the same selection. |
-| **Share a view** | The current selection (country, groups, status, years, focused species) is encoded in the URL and restored on load. Any configured view can therefore be bookmarked or linked, and a lecturer can hand students an exact view. A **Copy link** button puts it on the clipboard. |
+| **Read status accessibly** | Conservation status uses the official IUCN Red List colours, but colour is never the only channel. Every legend row, popup and badge pairs the colour with the category abbreviation (LC, NT, VU, EN, CR…). Controls carry real labels, the panels are landmarked, there's a skip-to-controls link, and changes to what the map shows are announced. The list and the bar above the map do everything that a click on a country does, so a keyboard is enough. Because the map itself isn't perceivable to a screen reader, **Browse observations** opens a semantic, sortable, paginated data table, which gives a non-visual, low-bandwidth path through the same selection. |
+| **Share a view** | The current selection (countries, groups, status, years, focused species) is encoded in the URL and restored on load. Any configured view can therefore be bookmarked or linked, and a lecturer can hand students an exact view. A **Copy link** button puts it on the clipboard. |
 | **Export & cite** | Download the current selection as a CSV file with a provenance header, source licences, dataset keys and the full build manifest (extraction method, year range, curation caps), so the data stays attributable and reproducible. The in-app *About* panel shows the same manifest and a BibTeX entry to copy or download. |
+
+<p align="center">
+  <img src="docs/screenshots/overview.png" width="100%" alt="Map of Brazil, Colombia and Peru, with a button for each country above it and a table of their separate figures">
+  <br><em>Three countries side by side. The bar above the map removes any of them, goes back a step or zooms out to all 17.</em>
+</p>
 
 <p align="center">
   <img src="docs/screenshots/species-focus.png" width="49%" alt="Species focus: the Indri">
@@ -165,7 +171,8 @@ on a free Shiny host.
 > *"Not assessed"* with 0.3.1 on 2026-12-15. The photos were refreshed with
 > 0.4.0 on 2026-12-16, which gave each record its own photo where it has one,
 > replaced the species photos, wherever possible, with ones curated on
-> iNaturalist and marked the photos that show dead animals. Because the `search` method pages the live GBIF API, the exact counts shift a little on
+> iNaturalist and marked the photos that show dead animals. Because the
+> `search` method pages the live GBIF API, the exact counts shift a little on
 > each rebuild.
 > Since `gbifexplorer` 0.3.0, the default taxa also include fish, so a rebuild
 > covers seven groups, one more than the committed sample.
@@ -197,10 +204,14 @@ app/                           # the Rhino reference application
 ├── logic/
 │   ├── constants.R            # presentation tokens (colours, country map metadata)
 │   ├── load_data.R            # re-exports the package + bundled-database path
-│   └── create_database.R      # thin wrapper around gbifexplorer::build_sample()
+│   ├── create_database.R      # thin wrapper around gbifexplorer::build_sample()
+│   └── create_country_shapes.R # country outlines, which tell where a click falls
+├── js/                        # choosing countries, moving the map, opening popups
 ├── view/                      # Shiny modules, each self-contained
 │   ├── filters.R              # the composable control panel (returns reactives)
 │   ├── map.R                  # Leaflet map (proxy-updated, conservation-coded)
+│   ├── country_bar.R          # the bar above the map: keep, remove or go back
+│   ├── photo.R                # photos, and the screen over those of dead animals
 │   ├── summary.R              # reactive value boxes
 │   ├── timeline.R             # per-year observation chart
 │   ├── detail.R               # focused-species card
@@ -213,8 +224,8 @@ With the engine split out, the curation and analysis logic can be installed,
 tested and cited on its own. The package ships a separate test suite, and the
 app is left as a demonstration of it.
 
-The app's reactive graph starts from a single `filtered` reactive (country,
-group, status and years). The map, value boxes, timeline and observations
+The app's reactive graph starts from a single `filtered` reactive (countries,
+groups, statuses and years). The map, value boxes, timeline and observations
 table all derive from it, while a separate *species focus* drives highlighting,
 the detail card and the timeline. The map is rendered once and updated through
 a `leafletProxy`, so the user's pan and zoom are never reset underneath them.
@@ -239,6 +250,9 @@ selection, the curation step). The app tests exercise every Shiny module with
 shipped occurrences carry only redistributable licences. A Cypress spec
 ([`tests/cypress/e2e/app.cy.js`](tests/cypress/e2e/app.cy.js)) drives the
 running app through its shell, map tiles and legend, value boxes and timeline.
+A second one
+([`tests/cypress/e2e/countries.cy.js`](tests/cypress/e2e/countries.cy.js))
+chooses countries by mouse, keyboard, link and on a phone-sized screen.
 Everything runs on push via [GitHub Actions](.github/workflows/rhino-test.yml).
 
 ## Tech stack
@@ -259,6 +273,7 @@ trouble. Licences differ by component:
 | **Photographs** | Creative Commons, often CC BY-NC | Not redistributed. The app shows each photo by linking to its source, and credits its author and licence in the popup and the detail card. Photos without a recognised Creative Commons licence are left out. |
 | **Conservation status** | © [IUCN Red List](https://www.iucnredlist.org/) | |
 | **Basemaps** | © Esri and © OpenStreetMap contributors | |
+| **Country outlines** (`country-shapes.json`) | Public domain | Simplified from [Natural Earth](https://www.naturalearthdata.com/) 1:50m, version 5.1.2. They are never drawn, and only tell which country a click falls in. |
 
 Because many of the photographs are licensed CC BY-NC, the **deployed app is
 intended for non-commercial, educational and research use**. The occurrence

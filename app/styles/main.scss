@@ -92,33 +92,26 @@ body {
 body.controls-hidden .leaflet-top.leaflet-left { left: 52px; }
 
 // ---- Animated markers -------------------------------------------------------
-// Occurrence markers breathe (scale + alpha) so the field reads like a slow
-// radar sweep and sparse points stay noticeable. Staggered delays keep it a
-// shimmer rather than a synchronised strobe. `fill-box` pins each transform to
-// the marker's own centre so it pulses in place.
-.leaflet-overlay-pane path.bio-ping {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: bio-ping 3.6s ease-in-out infinite;
-}
+// Occurrence markers fade in and out so the field reads like a slow radar sweep
+// and sparse points stay noticeable. They are spread over four layers that fade
+// at different times (see app/view/map.R), which keeps it a shimmer rather than
+// a synchronised strobe. Fading a whole layer needs no repainting, so dragging
+// stays smooth, and each marker keeps the opacity that shows its precision.
 
-@keyframes bio-ping {
+@keyframes shimmer {
   0%,
-  100% {
-    transform: scale(0.82);
-    fill-opacity: 0.5;
-  }
+  100% { opacity: 0.62; }
 
-  50% {
-    transform: scale(1.14);
-    fill-opacity: 0.9;
-  }
+  50% { opacity: 1; }
 }
 
-.leaflet-overlay-pane path.bio-ping:nth-child(2n) { animation-delay: -0.6s; }
-.leaflet-overlay-pane path.bio-ping:nth-child(3n) { animation-delay: -1.3s; }
-.leaflet-overlay-pane path.bio-ping:nth-child(3n+1) { animation-delay: -1.9s; }
-.leaflet-overlay-pane path.bio-ping:nth-child(5n) { animation-delay: -2.6s; }
+@for $layer from 1 through 4 {
+  .leaflet-shimmer#{$layer}-pane {
+    will-change: opacity;
+    animation: shimmer 3.6s ease-in-out infinite;
+    animation-delay: -0.9s * ($layer - 1);
+  }
+}
 
 // A single expanding ring that pings outward from the focused species.
 .leaflet-overlay-pane path.bio-radar {
@@ -141,17 +134,187 @@ body.controls-hidden .leaflet-top.leaflet-left { left: 52px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .leaflet-overlay-pane path.bio-ping,
   .leaflet-overlay-pane path.bio-radar { animation: none; }
 
-  .sidebar,
-  .focus-card,
-  .welcome-card { animation: none; }
+  @for $layer from 1 through 4 {
+    .leaflet-shimmer#{$layer}-pane { animation: none; }
+  }
+}
 
-  .btn-bio:hover,
-  .btn-bio:active,
-  .btn-ghost:hover,
-  .sidebar-toggle:hover { transform: none; }
+// ---- Countries on the map ---------------------------------------------------
+
+// The names are buttons. Leaflet places the icon at a point, and the name sits
+// beside it (the sides and shifts come from COUNTRY_META).
+.country-name {
+  position: absolute;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid rgba(31, 42, 55, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: var(--bio-shadow-sm);
+  color: var(--bio-ink);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 26px;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+
+  &--left { transform: translate(calc(-100% - 6px), calc(-50% + var(--dy))); }
+  &--right { transform: translate(6px, calc(-50% + var(--dy))); }
+  &--centre { transform: translate(-50%, calc(-50% + var(--dy))); }
+
+  &:hover,
+  &--hover {
+    border-color: var(--bio-primary-d);
+    background: var(--bio-primary-d);
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--bio-primary);
+    outline-offset: 2px;
+  }
+
+  &--shown {
+    border-color: var(--bio-primary);
+    background: var(--bio-primary);
+    color: #fff;
+
+    &::before { content: "\2713\00a0"; }
+  }
+
+  &[hidden] { display: none; }
+}
+
+.leaflet-container.over-country { cursor: pointer; }
+
+.country-tip {
+  border: none;
+  border-radius: 8px;
+  background: var(--bio-ink);
+  box-shadow: var(--bio-shadow-sm);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+
+  &::before { border-top-color: var(--bio-ink) !important; }
+}
+
+// The bar above the map: the countries shown, and what can be done with them.
+.country-bar {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: start;
+  align-self: start;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+
+  // Clear of the zoom buttons, which share the corner.
+  margin-left: 40px;
+
+  &__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  &__note.glass,
+  &__message {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: var(--bio-radius-sm);
+    background: var(--bio-panel-solid);
+    font-size: 0.82rem;
+    color: var(--bio-ink);
+  }
+
+  // Over the map and not in the bar, so that nothing moves when it goes.
+  &__note--passing {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    z-index: 1;
+    width: max-content;
+  }
+
+  &__message + &__message { margin-top: 8px; }
+  &__message[hidden] { display: none; }
+
+  .btn-link {
+    margin-left: 6px;
+    padding: 0;
+    border: none;
+    font-size: inherit;
+    font-weight: 600;
+    color: var(--bio-primary-d);
+    vertical-align: baseline;
+  }
+}
+
+.country-chip {
+  display: inline-flex;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bio-primary);
+  box-shadow: var(--bio-shadow-sm);
+}
+
+.country-chip__name,
+.country-chip__remove,
+.bar-button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: none;
+  background: none;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+
+  // Inside the button, so that it shows on any basemap.
+  &:focus-visible {
+    outline: 3px solid var(--bio-primary-d);
+    outline-offset: -3px;
+  }
+}
+
+.country-chip__name,
+.country-chip__remove {
+  color: #fff;
+
+  &:hover { background: var(--bio-primary-d); }
+
+  &:focus-visible {
+    outline-color: #fff;
+    outline-offset: -5px;
+  }
+}
+
+.country-chip__remove {
+  min-width: 34px;
+  padding: 0 10px 0 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.35);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.bar-button {
+  border: 1px solid var(--bio-border);
+  border-radius: 999px;
+  background: var(--bio-panel-solid);
+  box-shadow: var(--bio-shadow-sm);
+  color: var(--bio-ink);
+
+  &:hover { background: var(--bio-paper); }
+
+  &--main {
+    border-color: var(--bio-primary);
+    color: var(--bio-primary-d);
+  }
 }
 
 // ---- Accessibility utilities ------------------------------------------------
@@ -208,8 +371,11 @@ body.controls-hidden .leaflet-top.leaflet-left { left: 52px; }
   gap: 18px;
 }
 
-// Re-enable interaction on the actual panels.
-.app-overlay > * { pointer-events: auto; }
+// Only what can be seen takes a press. The holder of the species card is empty
+// until a species is in focus, and the country bar has gaps between its buttons.
+.app-overlay .glass,
+.app-overlay button,
+.app-overlay .country-bar__message { pointer-events: auto; }
 
 // ---- Frosted glass panel ----------------------------------------------------
 
@@ -346,23 +512,34 @@ body.controls-hidden .leaflet-top.leaflet-left { left: 52px; }
     outline-offset: 2px;
   }
 
-  svg,
-  .fa { transition: transform 0.32s ease; }
+  i,
+  svg { transition: transform 0.32s ease; }
+
+  &__label { display: none; }
 }
 
 // Collapsed: the panel slides off-screen, the toggle rides to the edge and its
 // chevron flips to point back. The map (already full-bleed) is fully revealed.
+// Once it is out of sight, the Tab key no longer reaches what is in it.
 body.controls-hidden .sidebar {
   transform: translateX(calc(-100% - 44px));
   opacity: 0;
   pointer-events: none;
+  visibility: hidden;
+  transition: transform 0.32s ease, opacity 0.28s ease, visibility 0s linear 0.32s;
+}
+
+// The country bar moves with the zoom buttons.
+body.controls-hidden .country-bar {
+  grid-column: 1 / span 2;
+  margin-left: 84px;
 }
 
 body.controls-hidden .sidebar-toggle {
   left: 14px;
 
-  svg,
-  .fa { transform: rotate(180deg); }
+  i,
+  svg { transform: rotate(180deg); }
 }
 
 // ---- Summary value boxes ----------------------------------------------------
@@ -401,13 +578,41 @@ body.controls-hidden .sidebar-toggle {
   &--accent .stat__value { color: #b9781e; }
 }
 
+// With several countries on the map, one row for each.
+.stat-table {
+  width: 100%;
+  margin: 6px 0;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  color: var(--bio-ink);
+
+  th,
+  td {
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--bio-border);
+    text-align: right;
+  }
+
+  th:first-child { text-align: left; }
+
+  thead th {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--bio-muted);
+  }
+
+  tbody th { font-weight: 600; }
+}
+
 // ---- Focus / species detail card (top-right) --------------------------------
 
 .focus-card {
   grid-column: 3;
   grid-row: 1;
   width: 320px;
-  overflow: hidden;
+  overflow: hidden auto; // a short window cuts it off
+  scrollbar-width: thin;
+  scrollbar-color: var(--bio-border) transparent;
   animation: rise 0.4s ease both;
 
   &__photo {
@@ -507,9 +712,13 @@ body.controls-hidden .sidebar-toggle {
 .legend {
   grid-column: 3;
   grid-row: 3;
+  justify-self: end; // in its corner, also under the wider species card
   align-self: end;
   padding: 14px 16px;
   max-width: 240px;
+
+  // Only phones fold the legend (see the end of this sheet).
+  &__toggle { display: none; }
 
   &__title {
     font-size: 0.72rem;
@@ -817,6 +1026,16 @@ body.controls-hidden .sidebar-toggle {
   min-width: 200px;
 }
 
+// The size of a filled popup, so that the map makes room for it only once.
+.leaflet-popup-content [data-record] {
+  width: 300px;
+  min-height: 310px;
+  margin: 0;
+  color: var(--bio-muted);
+
+  &::before { content: "Loading record\2026"; }
+}
+
 .bio-popup {
   &__name {
     font-weight: 700;
@@ -1067,11 +1286,15 @@ body.controls-hidden .sidebar-toggle {
   left: 50%;
   transform: translateX(-50%);
 
+  &[hidden] { display: none; }
+
   // Above the overlay (z-index 500), so the sidebar cannot cover the card on
   // mid-width screens, but below Bootstrap modals (1050+).
   z-index: 600;
   width: 420px;
   max-width: calc(100vw - 32px);
+  max-height: calc(100% - 122px);
+  overflow-y: auto;
   padding: 18px 20px 16px;
   animation: rise 0.45s ease;
 
@@ -1090,55 +1313,138 @@ body.controls-hidden .sidebar-toggle {
     margin: 0 0 14px;
   }
 
-  &__dismiss {
-    width: auto;
-    padding: 7px 20px;
-    margin: 0;
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+
+    button {
+      flex: none;
+      width: auto;
+      padding: 7px 20px;
+      margin: 0;
+    }
   }
 }
 
 // ---- Responsive -------------------------------------------------------------
 
-@media (max-width: 900px) {
-  .app-overlay {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto auto auto;
-    overflow-y: auto;
-  }
-
-  .sidebar {
-    grid-column: 1;
-    grid-row: 1;
-    width: auto;
-    max-height: none;
+// In a mid-size window the species card would squeeze the country bar, so the bar
+// takes the whole row and the card goes below it.
+@media (min-width: 901px) and (max-width: 1200px) {
+  .country-bar {
+    grid-column: 2 / span 2;
+    margin-right: 50px; // clear of the basemap switch
   }
 
   .focus-card {
-    grid-column: 1;
     grid-row: 2;
-    width: auto;
+    align-self: start;
+
+    .focus-card__photo { height: 130px; }
+    .photo-screen__button { min-height: 130px; }
+  }
+}
+
+@media (max-width: 900px) {
+  // The button that opens the controls and the country bar share the top row,
+  // and the legend stays at the bottom, so the map is free in between.
+  .app-overlay {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr;
+    gap: 10px;
+    padding: 12px;
+    overflow-y: auto;
   }
 
-  .legend {
-    grid-column: 1;
-    grid-row: 3;
-    max-width: none;
-    align-self: auto;
-  }
-
-  // Pin the toggle to the right edge so it never runs off a narrow screen, in
-  // both states; and fully remove the stacked panel when collapsed (a slid
-  // panel would leave a blank gap in the scroll flow).
   .sidebar-toggle,
   body.controls-hidden .sidebar-toggle {
-    left: auto;
-    right: 16px;
+    position: static;
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+    padding: 0 14px;
+    border-radius: 999px;
+
+    i,
+    svg { display: none; }
+  }
+  .sidebar-toggle__label { display: inline; }
+
+  .country-bar,
+  body.controls-hidden .country-bar {
+    grid-column: 2;
+    grid-row: 1;
+    margin-left: 0;
+  }
+  .country-bar__buttons { gap: 6px; }
+  .country-bar__note--passing { max-width: calc(100vw - 160px); } // clear of the basemap switch
+
+  .country-chip__name,
+  .bar-button { padding: 0 11px; }
+  .bar-button__where { display: none; }
+
+  // Three long names do not fit on one line.
+  .bar-button--main {
+    max-width: 100%;
+    padding-block: 6px;
+    border-radius: 18px;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .sidebar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: auto;
+    max-width: none;
+    max-height: none;
   }
   body.controls-hidden .sidebar { display: none; }
 
-  // The sidebar stacks full-width on top now, so return the zoom to the edge.
+  // A shorter photo leaves room for the map under the card.
+  .focus-card {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: auto;
+
+    .focus-card__photo { height: 120px; }
+    .photo-screen__button { min-height: 120px; }
+  }
+
+  .legend {
+    grid-column: 1 / -1;
+    grid-row: 4;
+    justify-self: end;
+    margin-bottom: 28px; // clear of the map's credits
+    padding: 0;
+    max-width: none;
+
+    &__toggle {
+      display: block;
+      min-height: 34px;
+      padding: 0 14px;
+      border: none;
+      background: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--bio-ink);
+    }
+
+    &__body {
+      display: none;
+      padding: 4px 16px 14px;
+    }
+    &--open .legend__body { display: block; }
+  }
+
+  // The map's own buttons go below the bar, whose height changes.
+  .leaflet-top { top: calc(var(--bar-bottom, 46px) - 2px); }
+
   .leaflet-top.leaflet-left,
-  body.controls-hidden .leaflet-top.leaflet-left { left: 10px; }
+  body.controls-hidden .leaflet-top.leaflet-left { left: 2px; }
+
+  .welcome-card { top: 110px; }
 }
 
 // Compact the control sidebar on short viewports so it doesn't overflow. The
@@ -1182,11 +1488,39 @@ body.controls-hidden .sidebar-toggle {
   .stat { padding: 8px 12px; }
   .stat__value { font-size: 1.28rem; }
   .stat__label { font-size: 0.66rem; }
-  .hint { display: none; }
+  .hint--optional { display: none; }
 
   .btn-bio {
     margin-top: 8px;
     padding: 8px 14px;
     font-size: 0.86rem;
   }
+}
+
+// The species card keeps its figures in view in an ordinary laptop window.
+@media (max-height: 780px) {
+  .focus-card .focus-card__photo { height: 120px; }
+  .focus-card .photo-screen__button { min-height: 120px; }
+}
+
+// A phone held sideways, or a small window enlarged.
+@media (max-height: 480px) {
+  .welcome-card {
+    top: 12px;
+    max-height: calc(100% - 24px);
+  }
+}
+
+// ---- Reduced motion ---------------------------------------------------------
+// Last, so that it outranks the rules it switches off.
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .focus-card,
+  .welcome-card { animation: none; }
+
+  .btn-bio:hover,
+  .btn-bio:active,
+  .btn-ghost:hover,
+  .sidebar-toggle:hover { transform: none; }
 }
