@@ -45,6 +45,14 @@ mock_data <- function() {
     image_creator = c("A. Photographer", "B. Naturalist", "C. Birder",
                       "D. Observer", "E. Field", "F. Ranger"),
     image_license = c("CC BY-NC 4.0", "CC BY-NC 4.0", "CC BY 4.0",
-                      "CC BY-NC 4.0", "CC0 1.0", "CC BY-NC 4.0")
+                      "CC BY-NC 4.0", "CC0 1.0", "CC BY-NC 4.0"),
+    image_shows_dead = c(FALSE, FALSE, FALSE, TRUE, FALSE, FALSE),
+    vitality = c(NA, "alive", NA, NA, "dead", "dead"),
+    occurrence_image_url = c(NA, "https://example.org/own/2.jpg",
+                             "https://example.org/own/3.jpg", NA, NA,
+                             "https://example.org/own/6.jpg"),
+    occurrence_image_creator = c(NA, "G. Spotter", "H. Watcher", NA, NA, "I. Walker"),
+    occurrence_image_license = c(NA, "CC BY 4.0", "CC0 1.0", NA, NA, "CC BY 4.0"),
+    occurrence_image_shows_dead = c(NA, FALSE, FALSE, NA, NA, TRUE)
   )
 }

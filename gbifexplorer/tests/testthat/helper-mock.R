@@ -40,3 +40,18 @@ mock_raw <- function() {
   )
   base
 }
+
+# Records' own photos as fetch_occurrence_media() returns them: odd ids have
+# one, and record 1 was found dead.
+mock_media <- function(ids) {
+  ids <- as.numeric(ids)
+  own <- ids %% 2 == 1
+  data.table::data.table(
+    gbif_id = ids,
+    species_key = rep(NA_character_, length(ids)),
+    vitality = ifelse(ids == 1, "dead", NA_character_),
+    occurrence_image_url = ifelse(own, paste0("http://own/", ids, ".jpg"), NA_character_),
+    occurrence_image_creator = ifelse(own, "B. Birder", NA_character_),
+    occurrence_image_license = ifelse(own, "CC BY 4.0", NA_character_)
+  )
+}

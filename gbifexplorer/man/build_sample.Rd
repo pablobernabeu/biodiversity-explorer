@@ -68,9 +68,29 @@ per year so the result stays diverse in both taxonomy and time; keeps only
 openly licensed records; resolves one IUCN status per species; selects a
 balanced species set per country (per-group leaders plus threatened species);
 enriches each species with a common name and a representative, attributed
-photo; and writes an indexed SQLite database.
+photo, and each record with its own photo; and writes an indexed SQLite
+database.
 }
 \details{
+The species photo is the first photo under a Creative Commons licence among
+those that the iNaturalist community chose for the taxon, matched by the
+exact scientific name or an unambiguous synonym. When there is none, it is a
+Creative Commons GBIF photo of the species, preferring human observations
+and skipping organisms recorded as dead. Species without any such photo are
+left out. The record photo (\code{occurrence_image_url}, with its creator and
+licence) is the record's own GBIF image, kept only under a recognised
+Creative Commons licence. The \code{vitality} column says whether the organism
+was found alive or dead, where the record states it.
+
+Two further columns, \code{image_shows_dead} and \code{occurrence_image_shows_dead},
+flag the photos that show a dead animal, so that an application can warn
+before it displays them. A photo is flagged when its record says that the
+animal was dead or was collected as a specimen. Most records do not say
+whether the animal was alive, so the package also lists photos of dead
+animals that a visual check with an AI model found in the Biodiversity
+Explorer sample. A sample of other records can therefore hold photos of dead
+animals that are not flagged.
+
 A species that GBIF lists as Extinct but which was observed alive in the ten
 years before the build is labelled \code{"Not assessed"}. Such a conflict means
 that the records use the name for a broader group than the Red List does
@@ -83,7 +103,7 @@ avoids rate limits and returns a \strong{citable DOI} -- the recommended choice 
 reproducible, publication-grade datasets, and the right one to run on a
 capable machine (HPC/cloud) since the raw extract can be large.
 
-Requires network access to GBIF. Runs for several minutes.
+Requires network access to GBIF and iNaturalist. Runs for several minutes.
 }
 \examples{
 \dontrun{

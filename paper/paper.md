@@ -86,7 +86,10 @@ offers the following features.
 
 - An interactive [Leaflet](https://leafletjs.com) [@leaflet] map on a light or
   satellite basemap, with occurrences coloured by IUCN status or by taxonomic
-  group. Records with less precise coordinates are drawn fainter.
+  group. Records with less precise coordinates are drawn fainter. Each record
+  opens a popup with its own photograph, where it has one, and a link to its
+  page on GBIF. Photographs of dead animals stay covered until the user chooses
+  to see them.
 - Filters for country, taxonomic group, conservation status and year. The group
   and status lists offer only values found in the chosen country, and the
   species list offers only species that match the country, group and status
@@ -130,13 +133,16 @@ with no category in either source is labelled "Not assessed", so that it is not
 confused with the formal IUCN category "Not Evaluated". The same label replaces
 a category of Extinct for a species observed alive in the decade before the
 build. Such a conflict arises when records use a name more broadly than the Red
-List does. iNaturalist, for instance, files all Galápagos giant tortoises under
-*Chelonoidis niger*, a name the Red List reserves for the extinct Floreana
-tortoise. The sampler then adds a common name and a representative photograph
-for each species. The database also records how it was built, including the
-extraction method, year range, sampling caps, licences and the method used to
-resolve each status. The application shows this record in its *About & data
-sources* panel and writes it into every export, so the sample documents itself.
+List does. iNaturalist [-@inaturalist], for instance, files all Galápagos giant
+tortoises under *Chelonoidis niger*, a name the Red List reserves for the
+extinct Floreana tortoise. The sampler then adds a common name for each species
+and a representative photograph, chosen from those that the iNaturalist
+community curated for it or, failing that, from GBIF. Each record keeps its own photograph, where it has
+one. The database also records how it was built, including the extraction
+method, year range, sampling caps, licences and the methods used to resolve
+each status and to choose the photographs. The application shows this record in
+its *About & data sources* panel and writes it into every export, so the sample
+documents itself.
 
 Unit and integration tests written with `testthat` [@testthat] cover both the
 package and the application, and a browser test written with Cypress [@cypress]
@@ -149,13 +155,14 @@ Occurrence records come from GBIF, and the sampler keeps only those licensed
 under CC0 1.0 or CC BY 4.0. The bundled dataset can therefore be redistributed
 with attribution to GBIF and to the source datasets, whose identifiers stay with
 each record. Conservation status comes from the IUCN Red List [@iucn], as
-recorded by GBIF. The app shows photographs by linking to their original
-sources, credits their authors and never redistributes them. Because most
-photographs carry a CC BY-NC 4.0 licence, the deployed application is intended
-for non-commercial, educational and research use. Basemaps are © Esri and
-© OpenStreetMap contributors. For a formally citable dataset, the database can
-be rebuilt through GBIF's occurrence download service, which assigns a DOI to
-each download.
+recorded by GBIF. Photographs come from iNaturalist and GBIF, and only those
+under a Creative Commons licence are used. The app shows them by linking to
+their original sources, credits their authors and never redistributes them.
+Because many of the photographs carry a CC BY-NC licence, the deployed
+application is intended for non-commercial, educational and research use.
+Basemaps are © Esri and © OpenStreetMap contributors. For a formally citable
+dataset, the database can be rebuilt through GBIF's occurrence download service,
+which assigns a DOI to each download.
 
 # Acknowledgements
 

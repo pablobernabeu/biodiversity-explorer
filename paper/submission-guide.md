@@ -70,7 +70,7 @@ Three of BDJ's policies need action before submission.
       entirely by an AI agent.
 - [ ] Budget for the article processing charge. For these article types it is
       €800 up to 40,000 characters, plus €15 for each further 1,000, and the
-      draft runs to about 8,300 characters.
+      draft runs to about 8,700 characters.
 - [ ] Publish the underlying data with the article or in a repository, as BDJ
       requires for all data. The Zenodo archive of the tagged release includes
       the bundled database (see below).

@@ -1,5 +1,13 @@
 box::use(
-  testthat[expect_equal, expect_gt, expect_s3_class, expect_true, test_that],
+  testthat[
+    expect_equal,
+    expect_false,
+    expect_gt,
+    expect_lt,
+    expect_s3_class,
+    expect_true,
+    test_that
+  ],
 )
 
 box::use(
@@ -123,4 +131,32 @@ test_that("bundled occurrences carry only redistributable licences", {
   data <- load_biodiversity_data(default_db_path())
   # The data we ship must be CC0 or CC BY only (CC BY-NC was filtered out).
   expect_true(all(data$occurrence_license %in% c("CC0 1.0", "CC BY 4.0")))
+})
+
+test_that("bundled record photos all carry an open licence", {
+  data <- load_biodiversity_data(default_db_path())
+  own <- data[!is.na(occurrence_image_url)]
+  expect_gt(nrow(own), 0)
+  expect_true(all(grepl("^(CC|Public Domain)", own$occurrence_image_license)))
+  # Only species with no openly licensed photo that can be displayed lack one.
+  species <- unique(data[, c("scientific_name", "image_url"), with = FALSE])
+  expect_lt(mean(is.na(species$image_url)), 0.01)
+})
+
+test_that("bundled photos of dead animals are flagged and are a small minority", {
+  data <- load_biodiversity_data(default_db_path())
+  own <- data[!is.na(occurrence_image_url)]
+  expect_false(anyNA(own$occurrence_image_shows_dead))
+  expect_true(all(own[vitality == "dead" & taxon_group != "Plants"]$occurrence_image_shows_dead))
+  expect_lt(mean(own$occurrence_image_shows_dead), 0.1)
+  species <- unique(data[!is.na(image_url), c("scientific_name", "image_shows_dead"), with = FALSE])
+  expect_false(anyNA(species$image_shows_dead))
+  expect_lt(mean(species$image_shows_dead), 0.1)
+  # Every photo on the package's list of such photos is flagged here too.
+  listed <- read.csv(system.file("extdata", "dead_animal_photos.csv",
+                                 package = "gbifexplorer"))$photo_url
+  expect_gt(sum(data$image_url %in% listed), 0)
+  expect_gt(sum(own$occurrence_image_url %in% listed), 0)
+  expect_true(all(data[image_url %in% listed]$image_shows_dead))
+  expect_true(all(own[occurrence_image_url %in% listed]$occurrence_image_shows_dead))
 })

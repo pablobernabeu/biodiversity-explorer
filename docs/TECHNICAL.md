@@ -21,10 +21,10 @@ are dropped.
 
 The database also records how it was made. A `meta` table holds the build
 date, the package version, the extraction method, the year range, the
-licences, the curation limits and the rule used to resolve conservation status.
-When the records came from a GBIF download, it also holds the download's DOI.
-The app's About panel displays this manifest, and every CSV export carries it
-in its header.
+licences, the curation limits and the rules used to resolve conservation status
+and to choose photos. When the records came from a GBIF download, it also holds
+the download's DOI. The app's About panel displays this manifest, and every CSV
+export carries it in its header.
 
 `build_sample()` can extract the records in two ways. The default `search`
 method pages through GBIF's public occurrence API. It needs no account, but
@@ -58,6 +58,69 @@ files all Galápagos giant tortoises under *Chelonoidis niger*, a name the Red
 List reserves for the extinct Floreana tortoise. The rule leaves "Extinct in
 the Wild" alone, because species in that category survive in captivity and can
 be recorded there.
+
+## Photographs
+
+Each species has a representative photo for its detail card. The sampler used
+to take the first photo that GBIF returned for the species. That photo could
+show a museum specimen or a dead animal, as it did for the Asiatic toad. The
+sampler now asks iNaturalist first. Its community chooses a set of photos for
+each taxon, and the sampler takes the first of them under a Creative Commons
+licence. The taxon must carry the exact scientific name or list it as a
+synonym, because the search can rank other taxa first. A name that matches
+more than one taxon may be a homonym, so it is not used. When iNaturalist
+offers no photo, the sampler takes a Creative Commons photo from GBIF. It
+prefers human observations to specimens and skips organisms recorded as dead.
+
+Every popup used to show the species photo, so all the records of a species
+looked alike. Each record now keeps its own photo where GBIF holds one, and the
+popup credits it as a photo from that record. A record without a photo of its
+own shows the species photo, labelled as not from that record. The popup also
+notes when the organism was found dead, as recorded in the Darwin Core
+`vitality` field. Every photo in a popup takes the same height, so a tall photo
+does not push the popup off the map.
+
+Photos whose licence is missing or unrecognised are left out, because showing
+them would need the creator's permission. GBIF records licences in many forms,
+from URLs and codes to spelled-out names, and one parser reads them all into
+short labels such as 'CC BY-NC 4.0'. Scans of museum ledgers and specimen tags,
+which GBIF also files as images, are skipped. So are photos on three servers
+that refuse to send their images to other websites. iNaturalist photos are
+linked in their 500-pixel size, so they load faster than the originals.
+
+`refresh_photos()` applies these rules to an existing database without
+rebuilding it. The committed sample was refreshed in this way on 2026-12-16, so
+its records and statuses did not change. In it, 9,381 of the 17,466 records
+have a photo of their own. Of the 463 species, 441 have a photo from
+iNaturalist and 20 a photo from GBIF. The other two, *Culicoides imicola* and
+*Pristimantis carranguerorum*, have no photo that can be shown, and the app
+says so.
+
+### Photos of dead animals
+
+Some records document roadkill, strandings or museum specimens. Their photos
+stay in the sample, but a screen covers each one, says that the photo shows a
+dead animal and reveals it on a click. The photo does not load before the click.
+Plants are never covered, so herbarium sheets show as usual.
+
+Two columns mark these photos, `occurrence_image_shows_dead` for the record's
+own photo and `image_shows_dead` for the species photo. A photo is marked when
+GBIF records the animal as dead or as a collected specimen. Most records leave
+`vitality` empty, however, so the photos were also checked by sight with an AI
+model (Claude Opus 5.5) in December 2026. The model viewed 7,814 animal photos
+as thumbnails and judged the 402 doubtful ones again at a larger size. The
+photos it found are listed in
+[`dead_animal_photos.csv`](../gbifexplorer/inst/extdata/dead_animal_photos.csv),
+with a note of what each shows. Doubtful cases are listed as `uncertain` and
+covered too.
+
+In the committed sample, 225 of the 9,381 record photos (2.4%) and 7 of the 461
+species photos are covered. The check has limits. The photos included 149 of
+animals that GBIF records as dead, and the thumbnails alone revealed 124 of
+them. Most of the other 25 show an animal that looks alive. Of the photos of
+animals that GBIF records as alive, 300 were viewed and 974 were not. Photos
+added by a later rebuild or refresh are marked from their records only, until
+someone checks them and extends the list.
 
 ## The gbifexplorer package
 
@@ -116,9 +179,11 @@ the package's list of countries ever disagree.
 ## Testing
 
 The package and the app each have a testthat suite. The package suite runs on
-mock data and needs no network access. It covers curation, filtering, summaries
-and licence normalisation. The app suite exercises every Shiny module with
-`shiny::testServer()`, checks the schema of the bundled database and fails if
-any bundled occurrence carries a licence other than CC0 or CC BY. A Cypress
-test drives the running app in a browser. GitHub Actions runs the linters, both
+mock data and needs no network access. It covers curation, photo selection,
+filtering, summaries and licence normalisation. The app suite exercises every
+Shiny module with `shiny::testServer()` and checks the schema of the bundled
+database. It fails if any bundled occurrence carries a licence other than CC0
+or CC BY, or if any record photo lacks a Creative Commons licence. It also fails
+if more than a tenth of the photos show dead animals. A Cypress test drives the
+running app in a browser. GitHub Actions runs the linters, both
 suites and the Cypress test on every push to `main` and on every pull request.

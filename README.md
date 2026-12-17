@@ -43,7 +43,7 @@ Brazil's Amazonian endemics.
   hand-written SCSS.
 - A full-bleed map sits under floating, frosted-glass panels, and the map, the
   legend, the badges and the charts share one palette and visual language.
-- The project carries 232 `{testthat}` tests (165 for the app, 67 for the
+- The project carries 368 `{testthat}` tests (209 for the app, 159 for the
   `gbifexplorer` package) and a Cypress end-to-end flow. GitHub Actions runs
   them, together with the `{box.linters}` checks.
 
@@ -56,6 +56,7 @@ The app opens on Madagascar, with the controls in a panel beside the map.
 | **Explore by country** | Choose from the 17 megadiverse countries, and the map recentres and every control updates to what's available there. |
 | **Compose filters** | Narrow by taxonomic group (birds, mammals, reptiles, amphibians, insects, plants), by conservation status and by year range. Choices update reactively so you're never offered an empty option. |
 | **Focus a species** | Pick a species to highlight its occurrences, dim the rest, fly the map to its range, and reveal a detail card with its photo, conservation badge and taxonomy. |
+| **Inspect a record** | Click a point to see the photo taken with that record, its date and type, how precise its coordinates are and a link to the record on GBIF. A record without a photo of its own shows the species photo, labelled as such, and records of organisms found dead say so. A photo of a dead animal stays covered until you click to see it. |
 | **Read the trend** | Open the timeline to see observations per year, coloured to match the species' conservation status. |
 | **Compare countries** | See how each country's sampled species split across IUCN Red List categories, grouped by region. Narrow the chart to any subset of countries and switch between shares of species and shares of observations. GBIF's own Red List charts count records, so a few heavily recorded species can dominate them, whereas this chart counts each species once by default. Every country is labelled with its sample size (*n*), and the chart states that its shares describe the curated sample, not national prevalence. |
 | **See the numbers** | Live value boxes track observations, species, threatened-species count and the year range for the current selection. |
@@ -125,7 +126,9 @@ build_sample("app/logic/data/biodiversity.db")   # 17 countries, seven groups, 2
    then selected per country. The selection keeps the most-observed species in
    every group, *plus* threatened species even when they are scarce, so
    charismatic rarities such as the Indri are never dropped. Each species also
-   gets an English common name and a representative photo.
+   gets an English common name and a representative photo, taken from those
+   that the iNaturalist community chose for it, or else from GBIF. Each record
+   keeps its own photo, where GBIF holds one under a Creative Commons licence.
 3. **Load.** The result, plus a build-provenance manifest (`meta` table:
    extraction method, year range, curation caps, licences, resolution method), is
    written to an indexed SQLite database and `VACUUM`-ed, so the sample is
@@ -151,7 +154,7 @@ The bundled sample holds 17,466 observations across 463 species and six
 taxonomic groups, drawn from 130 source datasets and spanning 2019–2024, with
 conservation statuses from Least Concern to Critically Endangered.
 Per-country caps keep each country to a few hundred up to ~1,400 observations,
-so the whole database is ~8 MB, small enough to commit and to run comfortably
+so the whole database is ~9 MB, small enough to commit and to run comfortably
 on a free Shiny host.
 
 > The committed database was built on 2026-11-01 with `gbifexplorer` 0.2.0. It
@@ -159,8 +162,11 @@ on a free Shiny host.
 > also carries its coordinate uncertainty and basis of record, which the popups
 > and the detail card show and the map uses to fade less precise points. The
 > sample's one Extinct label, on the Galápagos giant tortoise, was corrected to
-> *"Not assessed"* with 0.3.1 on 2026-12-15. Because the `search` method pages
-> the live GBIF API, the exact counts shift a little on each rebuild.
+> *"Not assessed"* with 0.3.1 on 2026-12-15. The photos were refreshed with
+> 0.4.0 on 2026-12-16, which gave each record its own photo where it has one,
+> replaced the species photos, wherever possible, with ones curated on
+> iNaturalist and marked the photos that show dead animals. Because the `search` method pages the live GBIF API, the exact counts shift a little on
+> each rebuild.
 > Since `gbifexplorer` 0.3.0, the default taxa also include fish, so a rebuild
 > covers seven groups, one more than the committed sample.
 > The `download` method reproduces a fixed extract and mints a citable DOI.
@@ -227,8 +233,8 @@ rhino::lint_r()                        # box.linters style checks
 ```
 
 The package tests cover the pure engine (`filter_observations`,
-`summarise_selection`, `conservation_by_country`, licence normalisation, the
-curation step). The app tests exercise every Shiny module with
+`summarise_selection`, `conservation_by_country`, licence normalisation, photo
+selection, the curation step). The app tests exercise every Shiny module with
 `shiny::testServer`, verify the bundled database's schema, and assert that the
 shipped occurrences carry only redistributable licences. A Cypress spec
 ([`tests/cypress/e2e/app.cy.js`](tests/cypress/e2e/app.cy.js)) drives the
@@ -250,14 +256,14 @@ trouble. Licences differ by component:
 |---|---|---|
 | **Source code** | [MIT](LICENSE) | Free to reuse. |
 | **Bundled occurrence data** (`biodiversity.db`) | CC0 1.0 / CC BY 4.0 | The pipeline pulls only openly licensed GBIF records (CC BY-NC is excluded), so the data is redistributable *with attribution* to GBIF and the source datasets (kept in the `dataset_key` column). |
-| **Photographs** | mostly CC BY-NC 4.0 | Not redistributed. The app shows each photo by linking to its source, and credits its author in the popup and the detail card. |
+| **Photographs** | Creative Commons, often CC BY-NC | Not redistributed. The app shows each photo by linking to its source, and credits its author and licence in the popup and the detail card. Photos without a recognised Creative Commons licence are left out. |
 | **Conservation status** | © [IUCN Red List](https://www.iucnredlist.org/) | |
 | **Basemaps** | © Esri and © OpenStreetMap contributors | |
 
-Because the photographs are predominantly CC BY-NC, the **deployed app is intended
-for non-commercial, educational and research use**. The occurrence data itself
-carries no such restriction. Every source is also documented in the app's
-*About & data sources* panel, and the CSV export embeds a citation header.
+Because many of the photographs are licensed CC BY-NC, the **deployed app is
+intended for non-commercial, educational and research use**. The occurrence
+data itself carries no such restriction. Every source is also documented in the
+app's *About & data sources* panel, and the CSV export embeds a citation header.
 
 To cite this work, use [`CITATION.cff`](CITATION.cff), which GitHub also offers
 through the *Cite this repository* button. When citing the data, please also

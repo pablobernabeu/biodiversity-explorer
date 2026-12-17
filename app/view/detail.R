@@ -5,11 +5,12 @@
 # number of times the species was observed in the selected country.
 
 box::use(
-  shiny[NS, div, moduleServer, renderUI, span, tags, uiOutput],
+  shiny[HTML, NS, div, moduleServer, renderUI, span, tags, uiOutput],
 )
 
 box::use(
   app/logic/constants[IUCN_COLORS, format_uncertainty, humanize_basis, status_label],
+  app/view/photo[has_photo, photo_html],
 )
 
 #' @export
@@ -28,7 +29,8 @@ common_name <- function(record) {
 }
 
 # Photo attribution line (creator + licence) with graceful fallbacks.
-credit_line <- function(creator, license) {
+credit_line <- function(url, creator, license) {
+  if (!has_photo(url)) return("No photo available")
   who <- if (is.na(creator) || !nzchar(creator)) "unknown" else creator
   lic <- if (is.na(license) || !nzchar(license)) "see source" else license
   sprintf("Photo © %s · %s", who, lic)
@@ -47,22 +49,17 @@ detail_server <- function(id, data, focused, selected_country) {
 
       common <- common_name(record)
       status_color <- unname(IUCN_COLORS[record$iucn_category])
-      credit <- credit_line(record$image_creator, record$image_license)
+      credit <- credit_line(record$image_url, record$image_creator, record$image_license)
 
       div(
         class = "focus-card glass",
-        tags$a(
-          class = "focus-card__photolink",
-          href = record$image_url, target = "_blank", rel = "noopener",
-          tags$img(
-            class = "focus-card__photo",
-            src = record$image_url,
-            alt = record$scientific_name,
-            loading = "lazy",
-            onerror = paste0("this.onerror=null;",
-                             "this.closest('.focus-card').classList.add('img-broken')")
-          )
-        ),
+        # An older database has no flag, and the photo is then shown as it is.
+        # An older gbifexplorer reads the flag as 0 or 1.
+        HTML(photo_html(
+          record$image_url, record$scientific_name, isTRUE(as.logical(record$image_shows_dead)),
+          card = "focus-card", link_class = "focus-card__photolink",
+          img_class = "focus-card__photo"
+        )),
         div(
           class = "focus-card__body",
           div(class = "focus-card__credit", credit),

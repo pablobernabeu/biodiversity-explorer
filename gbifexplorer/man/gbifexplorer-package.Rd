@@ -6,7 +6,7 @@
 \alias{gbifexplorer-package}
 \title{gbifexplorer: Build and Explore Curated GBIF Biodiversity Samples}
 \description{
-Tools to build small, balanced, openly licensed samples of species occurrence records from the Global Biodiversity Information Facility (GBIF), annotated with IUCN Red List conservation status, and to filter and summarise them. Sampling is reproducible and stratified across taxonomy and time, restricted to redistributable licences, and enriched with common names and representative photographs. It powers the Biodiversity Explorer Shiny application but is usable on its own to generate tractable teaching and analysis datasets from GBIF.
+Tools to build small, balanced, openly licensed samples of species occurrence records from the Global Biodiversity Information Facility (GBIF), annotated with IUCN Red List conservation status, and to filter and summarise them. Sampling is reproducible and stratified across taxonomy and time, restricted to redistributable licences, and enriched with common names, representative species photographs from iNaturalist and GBIF, and each record's own photograph under a Creative Commons licence. It powers the Biodiversity Explorer Shiny application but is usable on its own to generate tractable teaching and analysis datasets from GBIF.
 }
 \seealso{
 Useful links:

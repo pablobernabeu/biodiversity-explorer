@@ -11,7 +11,7 @@ load_occurrences(db_file)
 }
 \value{
 A \link[data.table:data.table]{data.table::data.table} of occurrences, with \code{event_date} parsed
-to \code{Date}.
+to \code{Date} and the photo flags (see \code{\link[=build_sample]{build_sample()}}) to logical.
 }
 \description{
 Reads the full occurrence table written by \code{\link[=build_sample]{build_sample()}} into memory. The

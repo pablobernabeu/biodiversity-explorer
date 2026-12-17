@@ -49,9 +49,11 @@ megadiverse_countries <- function() {
 }
 
 # Curate the raw pull into a balanced, presentable sample (internal).
-# `alive_since` is the first year in which a record of a living organism counts
-# against a category of Extinct (ten years before the build by default).
-curate <- function(raw, vernacular_lookup, image_lookup, iucn_lookup,
+# `media_lookup` maps GBIF ids to each record's own photo and vitality (see
+# fetch_occurrence_media()). `alive_since` is the first year in which a record
+# of a living organism counts against a category of Extinct (ten years before
+# the build by default).
+curate <- function(raw, vernacular_lookup, image_lookup, media_lookup, iucn_lookup,
                    min_obs, max_obs, max_per_group, max_per_country,
                    min_threatened, quiet,
                    alive_since = as.integer(format(Sys.Date(), "%Y")) - 10L) {
@@ -127,17 +129,27 @@ curate <- function(raw, vernacular_lookup, image_lookup, iucn_lookup,
                      by = .(country, scientific_name)]
 
   if (!quiet) message("- Resolving names and photos ...")
-  species_keys <- unique(curated$species_key)
-  images <- lapply(species_keys, image_lookup)
+  species <- unique(curated[, .(species_key, scientific_name)], by = "species_key")
+  images <- Map(image_lookup, species$species_key, species$scientific_name)
   enrich <- data.table::data.table(
-    species_key     = species_keys,
-    vernacular_name = vapply(species_keys, vernacular_lookup, character(1)),
+    species_key     = species$species_key,
+    vernacular_name = vapply(species$species_key, vernacular_lookup, character(1)),
     image_url       = vapply(images, `[[`, character(1), "url"),
     image_creator   = vapply(images, `[[`, character(1), "creator"),
-    image_license   = vapply(images, `[[`, character(1), "license")
+    image_license   = vapply(images, `[[`, character(1), "license"),
+    image_shows_dead = vapply(images, function(p) isTRUE(p$shows_dead), logical(1))
   )
   curated <- enrich[curated, on = "species_key"]
   curated <- curated[!is.na(image_url) & nzchar(image_url)]
+
+  if (!quiet) message("- Fetching each record's own photo ...")
+  media <- media_lookup(curated$gbif_id)[, .(
+    gbif_id = as.numeric(gbif_id), vitality, occurrence_image_url,
+    occurrence_image_creator, occurrence_image_license
+  )]
+  curated[, gbif_id := as.numeric(gbif_id)]
+  curated <- media[curated, on = "gbif_id"]
+  curated <- flag_record_photos(curated)
 
   curated[, display_name := data.table::fifelse(
     is.na(vernacular_name) | !nzchar(vernacular_name),
@@ -145,25 +157,46 @@ curate <- function(raw, vernacular_lookup, image_lookup, iucn_lookup,
     sprintf("%s (%s)", vernacular_name, scientific_name)
   )]
 
-  data.table::setcolorder(curated, c(
-    "gbif_id", "occurrence_url", "scientific_name", "vernacular_name",
-    "display_name", "taxon_group", "taxon_class", "taxon_order", "taxon_family",
-    "country", "event_date", "year", "latitude", "longitude",
-    "coordinate_uncertainty", "basis_of_record",
-    "iucn_category", "occurrence_license", "dataset_key",
-    "image_url", "image_creator", "image_license"
-  ))
+  data.table::setcolorder(curated, intersect(sample_columns(), names(curated)))
   curated[, species_key := NULL]
   curated[]
 }
 
+# Column order of the occurrence table (internal). Older databases may lack
+# some of these columns.
+sample_columns <- function() {
+  c("gbif_id", "occurrence_url", "scientific_name", "vernacular_name",
+    "display_name", "taxon_group", "taxon_class", "taxon_order", "taxon_family",
+    "country", "event_date", "year", "latitude", "longitude",
+    "coordinate_uncertainty", "basis_of_record", "vitality",
+    "iucn_category", "occurrence_license", "dataset_key",
+    "image_url", "image_creator", "image_license", "image_shows_dead",
+    "occurrence_image_url", "occurrence_image_creator", "occurrence_image_license",
+    "occurrence_image_shows_dead")
+}
+
+# How photos are chosen, for the provenance manifest (internal).
+photo_selection_note <- function() {
+  paste("Species photos are the first Creative Commons photo among the",
+        "iNaturalist taxon photos for the species, matched by its exact name or",
+        "an unambiguous synonym. Failing that, they are a Creative Commons GBIF",
+        "photo of the species, preferring human observations and skipping",
+        "organisms recorded as dead. Record photos are each record's own GBIF",
+        "image, kept only under a Creative Commons licence. Photos that show a",
+        "dead animal are flagged, from the record's vitality and type or from",
+        "a visual check with an AI model.")
+}
+
 # Write the curated sample to an indexed, vacuumed SQLite database (internal).
 # `meta` is an optional key/value data.frame written as a companion table so the
-# database is self-describing (see [build_sample()]).
+# database is self-describing (see [build_sample()]). The new file replaces the
+# old one only once it is complete, so a failed write cannot lose a database
+# that refresh_photos() is updating.
 write_sample_db <- function(data, db_file, meta = NULL) {
   dir.create(dirname(db_file), showWarnings = FALSE, recursive = TRUE)
-  if (file.exists(db_file)) file.remove(db_file)
-  with_db_connection(db_file, function(con) {
+  draft <- tempfile("sample-", tmpdir = dirname(db_file), fileext = ".db")
+  on.exit(unlink(draft), add = TRUE)
+  with_db_connection(draft, function(con) {
     DBI::dbWriteTable(con, "occurrence", as.data.frame(data), overwrite = TRUE)
     if (!is.null(meta)) {
       DBI::dbWriteTable(con, "meta", as.data.frame(meta), overwrite = TRUE)
@@ -173,6 +206,10 @@ write_sample_db <- function(data, db_file, meta = NULL) {
     DBI::dbExecute(con, "CREATE INDEX idx_group ON occurrence (taxon_group)")
     DBI::dbExecute(con, "VACUUM")
   })
+  if (!file.rename(draft, db_file)) {
+    stop("Could not replace ", db_file, ". Is it open in another program?")
+  }
+  invisible(db_file)
 }
 
 # Assemble the build-provenance manifest from facts known at build time
@@ -187,7 +224,8 @@ build_manifest <- function(method, years, licenses, min_obs, max_obs,
     key = c(
       "build_date", "gbifexplorer_version", "extraction_method", "year_range",
       "licenses", "min_obs", "max_obs", "max_per_group", "max_per_country",
-      "min_threatened", "n_countries", "iucn_resolution", "gbif_download_doi"
+      "min_threatened", "n_countries", "iucn_resolution", "photo_selection",
+      "gbif_download_doi"
     ),
     value = c(
       format(Sys.Date()), version, method,
@@ -200,6 +238,7 @@ build_manifest <- function(method, years, licenses, min_obs, max_obs,
             "per-occurrence mode as fallback; otherwise 'Not assessed';",
             "Extinct also becomes 'Not assessed' for a species recorded alive",
             "in the ten years before the build"),
+      photo_selection_note(),
       if (!is.null(doi) && !is.na(doi) && nzchar(doi)) doi else "n/a (search method)"
     ),
     stringsAsFactors = FALSE
@@ -213,7 +252,27 @@ build_manifest <- function(method, years, licenses, min_obs, max_obs,
 #' openly licensed records; resolves one IUCN status per species; selects a
 #' balanced species set per country (per-group leaders plus threatened species);
 #' enriches each species with a common name and a representative, attributed
-#' photo; and writes an indexed SQLite database.
+#' photo, and each record with its own photo; and writes an indexed SQLite
+#' database.
+#'
+#' The species photo is the first photo under a Creative Commons licence among
+#' those that the iNaturalist community chose for the taxon, matched by the
+#' exact scientific name or an unambiguous synonym. When there is none, it is a
+#' Creative Commons GBIF photo of the species, preferring human observations
+#' and skipping organisms recorded as dead. Species without any such photo are
+#' left out. The record photo (`occurrence_image_url`, with its creator and
+#' licence) is the record's own GBIF image, kept only under a recognised
+#' Creative Commons licence. The `vitality` column says whether the organism
+#' was found alive or dead, where the record states it.
+#'
+#' Two further columns, `image_shows_dead` and `occurrence_image_shows_dead`,
+#' flag the photos that show a dead animal, so that an application can warn
+#' before it displays them. A photo is flagged when its record says that the
+#' animal was dead or was collected as a specimen. Most records do not say
+#' whether the animal was alive, so the package also lists photos of dead
+#' animals that a visual check with an AI model found in the Biodiversity
+#' Explorer sample. A sample of other records can therefore hold photos of dead
+#' animals that are not flagged.
 #'
 #' A species that GBIF lists as Extinct but which was observed alive in the ten
 #' years before the build is labelled `"Not assessed"`. Such a conflict means
@@ -227,7 +286,7 @@ build_manifest <- function(method, years, licenses, min_obs, max_obs,
 #' reproducible, publication-grade datasets, and the right one to run on a
 #' capable machine (HPC/cloud) since the raw extract can be large.
 #'
-#' Requires network access to GBIF. Runs for several minutes.
+#' Requires network access to GBIF and iNaturalist. Runs for several minutes.
 #'
 #' @param db_file Output SQLite path.
 #' @param countries A data.frame/`data.table` with `code` (ISO-3166 alpha-2) and
@@ -275,6 +334,16 @@ build_sample <- function(db_file,
   vernacular_lookup <- make_vernacular_lookup(request_delay)
   image_lookup      <- make_image_lookup(request_delay)
   iucn_lookup       <- make_iucn_lookup(request_delay)
+  # By this point the build has run for a long time, and refresh_photos() can add
+  # the records' own photos later, so failing to fetch them is not fatal.
+  media_lookup <- function(ids) {
+    tryCatch(fetch_occurrence_media(ids, request_delay), error = function(e) {
+      warning("The records' own photos could not be fetched, so the sample has ",
+              "none. Run refresh_photos() on it to add them. ", conditionMessage(e),
+              call. = FALSE)
+      no_media()
+    })
+  }
 
   if (method == "download") {
     raw <- fetch_via_download(countries, taxa, years, licenses, quiet)
@@ -290,7 +359,7 @@ build_sample <- function(db_file,
   }
 
   if (!quiet) message(sprintf("- Pulled %d raw records; curating ...", nrow(raw)))
-  curated <- curate(raw, vernacular_lookup, image_lookup, iucn_lookup,
+  curated <- curate(raw, vernacular_lookup, image_lookup, media_lookup, iucn_lookup,
                     min_obs, max_obs, max_per_group, max_per_country,
                     min_threatened, quiet)
   if (!quiet) {
@@ -307,6 +376,154 @@ build_sample <- function(db_file,
   }
   if (!quiet) message("Done. Database written to ", db_file)
   invisible(curated)
+}
+
+#' Refresh the photos of a sample database
+#'
+#' Chooses each species photo again and adds each record's own photo, following
+#' the rules described in [build_sample()], without pulling the occurrences
+#' again. This brings a database built with an earlier version of the package
+#' up to date. Every row is kept. A species for which no photo is found keeps
+#' its old one, unless that one has no Creative Commons licence or sits on a
+#' server that refuses to display its images on other sites. The species is then
+#' left without a photo. Records that GBIF no longer holds get no photo of their
+#' own.
+#'
+#' Requires network access to GBIF and iNaturalist. iNaturalist asks for no more
+#' than one request a second, so a database of a few hundred species takes
+#' about ten minutes.
+#'
+#' @param db_file Path to a database produced by [build_sample()]. It is
+#'   rewritten in place.
+#' @param request_delay Seconds to pause between GBIF requests.
+#' @param quiet Suppress progress messages.
+#' @return Invisibly, the refreshed `data.table`. Its attribute
+#'   `species_photos` records where each species photo came from.
+#' @examples
+#' \dontrun{
+#' refresh_photos("biodiversity.db")
+#' }
+#' @export
+refresh_photos <- function(db_file, request_delay = 0.2, quiet = FALSE) {
+  refresh_photos_with(
+    db_file,
+    image_lookup = make_image_lookup(request_delay),
+    media_lookup = function(ids) fetch_occurrence_media(ids, request_delay),
+    quiet = quiet
+  )
+}
+
+# refresh_photos() with injectable lookups, so that it can be tested offline
+# (internal).
+refresh_photos_with <- function(db_file, image_lookup, media_lookup, quiet = FALSE) {
+  if (!file.exists(db_file)) stop("No database at ", db_file)
+  tables <- with_db_connection(db_file, function(con) {
+    list(data = data.table::as.data.table(DBI::dbReadTable(con, "occurrence")),
+         meta = if (DBI::dbExistsTable(con, "meta")) DBI::dbReadTable(con, "meta"))
+  })
+  data <- tables$data
+  # A photo that is kept also keeps its flag, which may come from the record
+  # that it was taken from.
+  if (!"image_shows_dead" %in% names(data)) data[, image_shows_dead := NA]
+  data[, was_flagged := image_shows_dead %in% TRUE]
+  stale <- intersect(c("vitality", "image_shows_dead", "occurrence_image_url",
+                       "occurrence_image_creator", "occurrence_image_license",
+                       "occurrence_image_shows_dead"), names(data))
+  if (length(stale) > 0) data[, (stale) := NULL]
+
+  if (!quiet) message(sprintf("- Fetching the photos of %d records ...", nrow(data)))
+  media <- unique(media_lookup(data$gbif_id)[, .(
+    gbif_id = as.numeric(gbif_id), species_key, vitality, occurrence_image_url,
+    occurrence_image_creator, occurrence_image_license
+  )], by = "gbif_id")
+  data[, gbif_id := as.numeric(gbif_id)]
+  data <- media[data, on = "gbif_id"]
+  data <- flag_record_photos(data)
+
+  # The database stores no species key, so each species takes the key that most
+  # of its records carry.
+  keys <- data[!is.na(species_key), .N, by = .(scientific_name, species_key)]
+  keys <- unique(keys[order(-N)], by = "scientific_name")
+  species <- keys[, .(scientific_name, species_key)][
+    unique(data[, .(scientific_name)]), on = "scientific_name"]
+
+  if (!quiet) message(sprintf("- Choosing photos for %d species ...", nrow(species)))
+  photos <- Map(image_lookup, species$species_key, species$scientific_name)
+  field <- function(name) {
+    vapply(photos, function(p) {
+      v <- p[[name]]
+      if (is.null(v) || length(v) == 0) NA_character_ else as.character(v[[1]])
+    }, character(1))
+  }
+  species[, `:=`(new_url = field("url"), new_creator = field("creator"),
+                 new_license = field("license"), source = field("source"),
+                 iconic = field("iconic"),
+                 image_shows_dead = vapply(photos, function(p) isTRUE(p$shows_dead),
+                                           logical(1)))]
+  # A species with no new photo keeps its old one, unless that cannot be shown
+  # or has no Creative Commons licence.
+  licenses <- unique(data$image_license)
+  usable <- licenses[!is.na(vapply(licenses, cc_license_label, character(1)))]
+  data[!image_license %in% usable | !can_embed(image_url), `:=`(
+    image_url = NA_character_, image_creator = NA_character_,
+    image_license = NA_character_, was_flagged = NA
+  )]
+  had_photo <- data[!is.na(image_url) & nzchar(image_url), unique(scientific_name)]
+  species[is.na(new_url) | !nzchar(new_url),
+          source := ifelse(scientific_name %in% had_photo, "kept", "none")]
+
+  data <- species[, .(scientific_name, new_url, new_creator, new_license,
+                      image_shows_dead)][data, on = "scientific_name"]
+  data[is.na(new_url) | !nzchar(new_url),
+       image_shows_dead := was_flagged | shows_dead_animal(image_url, taxon_group)]
+  data[!is.na(new_url) & nzchar(new_url), `:=`(
+    image_url = new_url, image_creator = new_creator, image_license = new_license
+  )]
+  licenses <- unique(data$image_license)
+  labels <- vapply(licenses, normalize_license, character(1), USE.NAMES = FALSE)
+  data[, image_license := labels[match(image_license, licenses)]]
+  data[, c("new_url", "new_creator", "new_license", "species_key", "was_flagged") := NULL]
+  data.table::setcolorder(data, c(intersect(sample_columns(), names(data)),
+                                  setdiff(names(data), sample_columns())))
+
+  version <- tryCatch(as.character(utils::packageVersion("gbifexplorer")),
+                      error = function(e) "unknown")
+  meta <- upsert_meta(tables$meta, c(
+    photo_selection  = photo_selection_note(),
+    photos_refreshed = sprintf("%s with gbifexplorer %s", format(Sys.Date()), version)
+  ))
+  write_sample_db(data, db_file, meta = meta)
+  if (!quiet) {
+    message(sprintf(paste("- Species photos: %d from iNaturalist, %d from GBIF,",
+                          "%d kept, %d missing. Records with their own photo: %d of %d."),
+                    sum(species$source == "iNaturalist", na.rm = TRUE),
+                    sum(species$source == "GBIF", na.rm = TRUE),
+                    sum(species$source == "kept"),
+                    sum(species$source == "none"),
+                    sum(!is.na(data$occurrence_image_url)), nrow(data)))
+    message("Done. Database rewritten at ", db_file)
+  }
+  data.table::setattr(data, "species_photos", species[, .(
+    scientific_name, species_key, source, iconic
+  )])
+  invisible(data)
+}
+
+# Set `values` (a named character vector) in a key/value meta table, adding the
+# keys it lacks (internal).
+upsert_meta <- function(meta, values) {
+  if (is.null(meta)) meta <- data.frame(key = character(), value = character())
+  meta <- data.frame(key = as.character(meta$key), value = as.character(meta$value),
+                     stringsAsFactors = FALSE)
+  for (k in names(values)) {
+    if (k %in% meta$key) {
+      meta$value[meta$key == k] <- values[[k]]
+    } else {
+      meta <- rbind(meta, data.frame(key = k, value = values[[k]],
+                                     stringsAsFactors = FALSE))
+    }
+  }
+  meta
 }
 
 #' Summarise a built sample database

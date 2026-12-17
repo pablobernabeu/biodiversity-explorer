@@ -138,6 +138,7 @@ provenance_block <- function(meta) {
     n_countries = "Countries", licenses = "Occurrence licences",
     max_per_country = "Max species per country", max_obs = "Max obs per species",
     min_obs = "Min obs per species", iucn_resolution = "IUCN status resolved by",
+    photo_selection = "Photo selection", photos_refreshed = "Photos refreshed",
     gbif_download_doi = "GBIF download DOI"
   )
   keys <- intersect(names(labels), names(meta))
@@ -243,15 +244,21 @@ about_modal <- function(ns) {
           "rel='noopener'>IUCN Red List</a>."
         ))),
         tags$li(HTML(paste0(
-          "<b>Photographs —</b> shown by linking to their original source ",
-          "(never redistributed) and credited to their authors; most carry ",
-          "a CC BY-NC 4.0 licence."
+          "<b>Photographs —</b> from ",
+          "<a href='https://www.inaturalist.org/' target='_blank' ",
+          "rel='noopener'>iNaturalist</a> and GBIF, shown by linking to their ",
+          "original source (never redistributed) and credited to their authors. ",
+          "A record's popup shows its own photo where it has one, and otherwise ",
+          "a photo of the species, labelled as such. Photos that show a dead ",
+          "animal stay covered until you click to see them. Only photos under a ",
+          "Creative Commons licence are shown, and many of them forbid ",
+          "commercial use."
         ))),
         tags$li(HTML("<b>Basemaps —</b> © Esri and © OpenStreetMap contributors."))
       ),
       tags$h5("Permitted use"),
       tags$p(HTML(paste0(
-        "Because most photographs are licensed CC BY-NC, this application is ",
+        "Because many photographs are licensed CC BY-NC, this application is ",
         "intended for <b>non-commercial, educational and research use</b>. ",
         "The occurrence data may be reused under their CC0 / CC BY terms with ",
         "attribution to GBIF and the source datasets."
@@ -576,8 +583,11 @@ server <- function(id) {
                 "(see occurrence_license, dataset_key)."),
           "# Please cite GBIF: https://www.gbif.org/citation-guidelines",
           "# Conservation status: IUCN Red List (https://www.iucnredlist.org/).",
-          paste("# Photos referenced by URL only (image_url); see image_license",
-                "/ image_creator for attribution."),
+          paste("# Photos are referenced by URL only. image_url is a photo of the",
+                "species, and occurrence_image_url is the record's own photo"),
+          paste("# where it has one. The matching _creator and _license columns",
+                "give the attribution,"),
+          "# and the matching _shows_dead columns mark photos of dead animals.",
           sprintf("# Selection: country=%s; groups=%s; status=%s; years=%s; rows=%d",
                   filters$country(), groups, status,
                   paste(filters$years(), collapse = "-"), nrow(selection))

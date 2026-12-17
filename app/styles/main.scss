@@ -756,6 +756,54 @@ body.controls-hidden .sidebar-toggle {
   }
 }
 
+// ---- Screen over photos of dead animals --------------------------------------
+
+// Opaque, so that nothing of the photo shows until the user asks for it.
+.photo-screen__button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 180px;
+  padding: 12px;
+  border: 1px solid var(--bio-border);
+  border-radius: 8px;
+  background: var(--bio-paper);
+  color: var(--bio-ink);
+  text-align: center;
+
+  &:hover { border-color: var(--bio-primary); }
+
+  &:focus-visible {
+    outline: 3px solid var(--bio-primary);
+    outline-offset: 2px;
+  }
+}
+
+.photo-screen__notice {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.photo-screen__action {
+  color: var(--bio-primary);
+  font-size: 0.78rem;
+  text-decoration: underline;
+}
+
+.bio-popup .photo-screen__button { margin: 8px 0 2px; }
+
+// The card's photo runs to its edges, and so does the screen over it.
+.focus-card .photo-screen__button {
+  min-height: 190px;
+  border-width: 0 0 1px;
+  border-radius: 0;
+
+  &:focus-visible { outline-offset: -4px; }
+}
+
 // ---- Leaflet popup ----------------------------------------------------------
 
 .leaflet-popup-content-wrapper {
@@ -784,11 +832,16 @@ body.controls-hidden .sidebar-toggle {
   }
   &__imglink { display: block; }
 
+  // A fixed height lets Leaflet place the popup before the photo loads. Without
+  // it, a tall photo pushes the popup off the top of the map.
   &__img {
     width: 100%;
+    height: 180px;
+    object-fit: contain;
     border-radius: 8px;
     margin: 8px 0 2px;
     display: block;
+    background: var(--bio-paper);
   }
 
   &__credit {

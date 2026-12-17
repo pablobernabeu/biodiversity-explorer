@@ -8,5 +8,8 @@ utils::globalVariables(c(
   "image_creator", "image_license", "species_key", "occurrence_license",
   "dataset_key", "n", "is_threatened", "priority", "total", "species",
   "proportion", "observations", "species_total", "observations_total",
-  "species_share", "observation_share"
+  "species_share", "observation_share", "vitality", "occurrence_image_url",
+  "occurrence_image_creator", "occurrence_image_license",
+  "occurrence_image_shows_dead", "basis_of_record", "image_shows_dead", "N", "new_url",
+  "new_creator", "new_license", "iconic", "was_flagged"
 ))

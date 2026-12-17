@@ -7,6 +7,7 @@
 # filters highlights its occurrences and gently dims the rest.
 
 box::use(
+  htmltools[htmlEscape],
   leaflet[
     addCircleMarkers,
     addLayersControl,
@@ -36,6 +37,7 @@ box::use(
     humanize_basis,
     status_label
   ],
+  app/view/photo[has_photo, photo_html, safe_url],
 )
 
 # leaflet's bundled provider list still credits Esri's former data partners, so
@@ -56,34 +58,74 @@ map_ui <- function(id) {
 }
 
 # Photo attribution line (CC requires crediting the creator and licence).
-photo_credit <- function(creator, license) {
-  who <- ifelse(is.na(creator) | !nzchar(creator), "unknown", creator)
-  lic <- ifelse(is.na(license) | !nzchar(license), "see source", license)
-  ifelse(is.na(creator) & is.na(license), "",
-         sprintf("Photo &copy; %s &middot; %s", who, lic))
+# `label` says whose photo it is, when the database records that. Creators
+# choose the name they go by, so it is escaped like any other outside text.
+photo_credit <- function(url, creator, license, label = "Photo") {
+  who <- ifelse(is.na(creator) | !nzchar(creator), "unknown", htmlEscape(creator))
+  lic <- ifelse(is.na(license) | !nzchar(license), "see source", htmlEscape(license))
+  ifelse(has_photo(url), sprintf("%s &copy; %s &middot; %s", label, who, lic),
+         "No photo available")
 }
 
-# Record type + coordinate precision line, when those fields are present (older
-# databases, built before they were carried through, simply omit it).
-precision_line <- function(rows) {
-  if (!"coordinate_uncertainty" %in% names(rows)) return(rep("", nrow(rows)))
-  sprintf("<div class='bio-popup__meta'>%s &middot; %s</div>",
-          humanize_basis(rows$basis_of_record),
-          format_uncertainty(rows$coordinate_uncertainty))
+# The photo for each popup: the record's own photo where it has one, and
+# otherwise the species photo, labelled so that it is not taken for this
+# record. `shows_dead` says which photos need a screen. Databases built before
+# records carried photos show the species photo with a plain credit.
+popup_photos <- function(rows) {
+  # A database without the flags cannot say which photos show a dead animal.
+  flag <- function(name) if (name %in% names(rows)) rows[[name]] else rep(NA, nrow(rows))
+  if (!"occurrence_image_url" %in% names(rows)) {
+    return(list(url = rows$image_url, shows_dead = flag("image_shows_dead"),
+                credit = photo_credit(rows$image_url, rows$image_creator,
+                                      rows$image_license)))
+  }
+  own <- has_photo(rows$occurrence_image_url)
+  list(
+    url = ifelse(own, rows$occurrence_image_url, rows$image_url),
+    shows_dead = ifelse(own, flag("occurrence_image_shows_dead"),
+                        flag("image_shows_dead")),
+    credit = ifelse(
+      own,
+      photo_credit(rows$occurrence_image_url, rows$occurrence_image_creator,
+                   rows$occurrence_image_license, "Photo from this record &middot;"),
+      photo_credit(rows$image_url, rows$image_creator, rows$image_license,
+                   "Species photo, not from this record &middot;")
+    )
+  )
+}
+
+# Record type, a note when the organism was found dead, and coordinate
+# precision, for whichever of those fields the database holds (older databases
+# lack them, and the line is then left out).
+record_line <- function(rows) {
+  parts <- list()
+  if ("basis_of_record" %in% names(rows)) {
+    parts$basis <- humanize_basis(rows$basis_of_record)
+  }
+  if ("vitality" %in% names(rows)) {
+    parts$vitality <- ifelse(rows$vitality %in% "dead", "found dead", "")
+  }
+  if ("coordinate_uncertainty" %in% names(rows)) {
+    parts$precision <- format_uncertainty(rows$coordinate_uncertainty)
+  }
+  if (length(parts) == 0) return(rep("", nrow(rows)))
+  text <- Reduce(function(a, b) {
+    ifelse(nzchar(a) & nzchar(b), paste(a, b, sep = " &middot; "), paste0(a, b))
+  }, parts)
+  ifelse(nzchar(text), sprintf("<div class='bio-popup__meta'>%s</div>", text), "")
 }
 
 # Build the HTML popup for a set of occurrence rows (vectorised).
 #' @export
 build_popups <- function(rows) {
+  photos <- popup_photos(rows)
+  scientific <- htmlEscape(rows$scientific_name)
   sprintf(
     paste0(
       "<div class='bio-popup'>",
       "<div class='bio-popup__name'>%s</div>",
       "<div class='bio-popup__sci'>%s</div>",
-      "<a class='bio-popup__imglink' href='%s' target='_blank' rel='noopener'>",
-      "<img class='bio-popup__img' src='%s' alt='%s' loading='lazy' ",
-      "onerror=\"this.onerror=null;",
-      "this.closest('.bio-popup').classList.add('img-broken')\"/></a>",
+      "%s",
       "<div class='bio-popup__credit'>%s</div>",
       "<div>%s &middot; observed %s</div>",
       "%s",
@@ -92,16 +134,16 @@ build_popups <- function(rows) {
       "</div>"
     ),
     ifelse(is.na(rows$vernacular_name) | rows$vernacular_name == "",
-           rows$scientific_name, rows$vernacular_name),
-    rows$scientific_name,
-    rows$image_url,
-    rows$image_url,
-    rows$scientific_name,
-    photo_credit(rows$image_creator, rows$image_license),
+           scientific, htmlEscape(rows$vernacular_name)),
+    scientific,
+    photo_html(photos$url, rows$scientific_name, photos$shows_dead,
+               card = "bio-popup", link_class = "bio-popup__imglink",
+               img_class = "bio-popup__img"),
+    photos$credit,
     status_label(rows$iucn_category),
     format(rows$event_date, "%d %b %Y"),
-    precision_line(rows),
-    rows$occurrence_url
+    record_line(rows),
+    safe_url(rows$occurrence_url)
   )
 }
 

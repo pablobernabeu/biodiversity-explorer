@@ -12,7 +12,7 @@ with_db_connection <- function(db_file, code_block) {
 #'
 #' @param db_file Path to a SQLite database produced by [build_sample()].
 #' @return A [data.table::data.table] of occurrences, with `event_date` parsed
-#'   to `Date`.
+#'   to `Date` and the photo flags (see [build_sample()]) to logical.
 #' @examples
 #' \dontrun{
 #' occ <- load_occurrences("biodiversity.db")
@@ -25,6 +25,9 @@ load_occurrences <- function(db_file) {
   })
   data <- data.table::as.data.table(raw)
   data[, event_date := as.Date(event_date)]
+  # SQLite has no logical type, so the flags are stored as 0 and 1.
+  flags <- intersect(c("image_shows_dead", "occurrence_image_shows_dead"), names(data))
+  if (length(flags) > 0) data[, (flags) := lapply(.SD, as.logical), .SDcols = flags]
   data[]
 }
 

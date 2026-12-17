@@ -23,6 +23,16 @@ follow semantic versioning.
   pipeline and shown in the record popups and the detail card. Less precise
   points fade on the map, and records with unknown precision form their own
   faint class.
+- Each record's popup shows the photo taken with that record, where GBIF holds
+  one under a Creative Commons licence, so the sightings of a species no longer
+  all look alike. A record without a photo of its own shows the species photo,
+  labelled as not from that record. The popup also notes when the organism was
+  found dead. The committed database gained these photos, with every record
+  kept, through the new `refresh_photos()` in `gbifexplorer` 0.4.0.
+- A screen covers every photo that shows a dead animal, in the popups and in the
+  species card. It says what the photo shows, and a click reveals it. The photos
+  are marked from the GBIF record or from a visual check, described in
+  `docs/TECHNICAL.md`. They make up about 2% of the photos.
 
 ### Changed
 
@@ -48,6 +58,14 @@ follow semantic versioning.
 
 ### Fixed
 
+- Species photos come, wherever possible, from those that the iNaturalist
+  community curated for each species, through `gbifexplorer` 0.4.0. The sampler
+  used to take the first photo that GBIF returned, which could show a museum
+  specimen or a dead animal, as it did for the Asiatic toad.
+- Photos in the popups take a fixed height, so a tall photo no longer pushes the
+  top of the popup off the map.
+- Names, credits and links that come from outside contributors are escaped
+  before they appear in the popups.
 - The welcome card could sit beneath the control panel on mid-width screens
   (around 1024 px wide), hiding its "Got it" button. It now stacks above the
   panels.
