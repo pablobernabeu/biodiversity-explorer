@@ -187,6 +187,8 @@ follow semantic versioning.
   editor settings. rsconnect reads a separate `.rscignore` in each directory,
   so the root file's entry for `app/logic/create_database.R` had no effect.
 - The live demo now runs on Posit Connect Cloud, and the README links to it.
+  It also has a short address, <https://pablobernabeu.github.io/biodiversity>,
+  which forwards to the app with the view that a link carries.
 
 ### Documentation
 

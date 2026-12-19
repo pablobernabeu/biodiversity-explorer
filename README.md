@@ -9,7 +9,7 @@ using real occurrence data from the
 Between them, these countries hold most of Earth's species.
 
 > Try the
-> [live demo](https://pablobernabeu-biodiversity-explorer.share.connect.posit.cloud/)
+> [live demo](https://pablobernabeu.github.io/biodiversity)
 > on Posit Connect Cloud, or [run the app locally](#run-it-locally) from a clone.
 
 <p align="center">

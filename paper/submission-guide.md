@@ -57,7 +57,7 @@ follows.
 | Abstract (Background, New information) | Summary |
 | Introduction | Statement of need, and Comparison with existing tools |
 | Project description (Title, Design description, Funding) | The title, Functionality as the design description, and no funding |
-| Web location (URIs) | Homepage: the deployed app, <https://pablobernabeu-biodiversity-explorer.share.connect.posit.cloud/>. Download page: the GitHub repository, <https://github.com/pablobernabeu/biodiversity-explorer>. |
+| Web location (URIs) | Homepage: the deployed app, <https://pablobernabeu.github.io/biodiversity>. Download page: the GitHub repository, <https://github.com/pablobernabeu/biodiversity-explorer>. |
 | Technical specification | Platform: Shiny on the Rhino framework. Programming language: R. Operational system: any that runs R. Interface language: English. |
 | Usage rights (Use license) | MIT for the code, and CC0 1.0 or CC BY 4.0 for each occurrence record |
 | Implementation (Implements specification, Audience) | Implementation and reproducibility, Data sources and licensing, and the intended users from the Statement of need |
@@ -151,6 +151,10 @@ Ticked items are already in place.
       `https://pablobernabeu-biodiversity-explorer.share.connect.posit.cloud`.
       The earlier address, built from the app's ID, redirects to it and keeps
       the view that a link carries.
+- [x] A shorter address, `https://pablobernabeu.github.io/biodiversity`,
+      forwards to the app from the author's website, with a shared view's
+      query string. The article and the README give this address, which
+      would stay the same if the app moved to another host.
 
 ### Repository hygiene
 
