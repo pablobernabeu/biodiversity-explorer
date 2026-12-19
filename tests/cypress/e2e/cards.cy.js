@@ -48,6 +48,13 @@ const openRecord = () => leaflet().then((map) => {
 
 const step = (direction) => cy.get(`.leaflet-popup .record-pager__step[data-step="${direction}"]`)
 
+// Whether an element can be pressed where it shows, with nothing lying over it.
+const pressable = ($element) => {
+  const { left, top, width, height } = $element[0].getBoundingClientRect()
+  const there = $element[0].ownerDocument.elementFromPoint(left + width / 2, top + height / 2)
+  expect($element[0].contains(there)).to.equal(true)
+}
+
 // Where an element is on the screen, rounded to whole pixels.
 const placeOf = ($element) => {
   const { left, top } = $element[0].getBoundingClientRect()
@@ -182,14 +189,51 @@ describe('Stepping between cards', () => {
     openRecord()
     cy.get('.leaflet-popup .record-pager__count').invoke('text').should('match', /^1 of /)
     // The map's own buttons leave the popup's close button free.
-    cy.get('.leaflet-popup-close-button').should(($close) => {
-      const { left, top, width, height } = $close[0].getBoundingClientRect()
-      const there = $close[0].ownerDocument.elementFromPoint(left + width / 2, top + height / 2)
-      expect(there).to.equal($close[0])
-    })
+    cy.get('.leaflet-popup-close-button').should(pressable)
     cy.get('.leaflet-popup-content-wrapper').then(($card) => swipe($card, -120))
     cy.get('.leaflet-popup .record-pager__count').invoke('text').should('match', /^2 of /)
     // No country was chosen on the way.
     cy.location('search').should('contain', 'country=Madagascar')
+  })
+
+  it('gives a popup the whole map on a phone, and the species card back after', () => {
+    cy.viewport(390, 844)
+    visit(`?country=Madagascar&species=${encodeURIComponent(INDRI)}`)
+    // The map's own buttons sit below the card.
+    cy.get('.focus-card', LONG).should('be.visible').then(($card) => {
+      cy.get('.leaflet-control-zoom, .leaflet-control-layers').each(($control) => {
+        expect($control[0].getBoundingClientRect().top)
+          .to.be.at.least($card[0].getBoundingClientRect().bottom)
+      })
+    })
+    openRecord()
+    cy.get('.focus-card').should('not.be.visible')
+    cy.get('.leaflet-popup-close-button').should(pressable)
+    cy.get('.leaflet-popup .record-pager__step[data-step="next"]').should(pressable).click()
+    cy.get('.leaflet-popup .record-pager__count').invoke('text').should('match', /^2 of /)
+    cy.get('.focus-card').should('not.be.visible')
+    cy.get('.leaflet-popup-close-button').click()
+    cy.get('.focus-card').should('be.visible')
+    cy.get('.focus-card .card-pager__step[data-step="next"]').should(pressable)
+  })
+
+  it('keeps a popup clear of the species card on a wide screen', () => {
+    visit(`?country=Madagascar&species=${encodeURIComponent(INDRI)}`)
+    cy.get('.focus-card', LONG).then(($card) => leaflet().then((map) => {
+      const card = $card[0].getBoundingClientRect()
+      const dot = Object.values(map._layers).find((layer) => ( // eslint-disable-line no-underscore-dangle
+        layer.getPopup && layer.getPopup() && /bio-focus-dot/.test(layer.options.className || '')))
+      // A dot just left of the card, whose popup would reach under it.
+      const point = map.latLngToContainerPoint(dot.getLatLng())
+      map.panBy([point.x - (card.left - 80), point.y - 500], { animate: false })
+      dot.fire('click', { latlng: dot.getLatLng() })
+      cy.get('.leaflet-popup .bio-popup', LONG)
+      settle()
+      cy.get('.leaflet-popup').should(($popup) => {
+        expect($popup[0].getBoundingClientRect().right).to.be.at.most(card.left)
+      })
+      cy.get('.leaflet-popup-close-button').should(pressable)
+      step('next').should(pressable)
+    }))
   })
 })

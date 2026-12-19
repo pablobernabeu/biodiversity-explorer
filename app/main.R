@@ -127,13 +127,18 @@ legend_rows <- function(items, colors, labeller) {
 # The legend panel: a toggle that recolours the whole map (by conservation
 # status or by taxonomic group) above the swatch list for the active mode. The
 # swatch list itself is rendered reactively in the server (output "legend"). On
-# phones the panel folds away under the 'Colour key' button (see main.scss).
+# phones the panel folds away under the 'Colour key' button, and has a button
+# to close it again (see main.scss and app/js/panels.js).
 legend_panel <- function(ns) {
   tags$section(
     class = "legend glass", `aria-label` = "Map colour legend",
     tags$button(
       class = "legend__toggle", type = "button", `aria-expanded` = "false",
       `aria-controls` = ns("legend_body"), "Colour key"
+    ),
+    tags$button(
+      class = "legend__close", type = "button", `aria-label` = "Close the colour key",
+      title = "Close", icon("xmark", `aria-hidden` = "true")
     ),
     div(
       id = ns("legend_body"), class = "legend__body",
@@ -600,9 +605,13 @@ server <- function(id) {
           "# Conservation status: IUCN Red List (https://www.iucnredlist.org/).",
           paste("# Photos are referenced by URL only. image_url is a photo of the",
                 "species, and occurrence_image_url is the record's own photo"),
-          paste("# where it has one. The matching _creator and _license columns",
-                "give the attribution,"),
-          "# and the matching _shows_dead columns mark photos of dead animals.",
+          paste("# where it has one. nearby_image_url is a photo of the species",
+                "taken nearby, nearby_image_km away,"),
+          paste("# for a record without its own (nearby_image_record is where it",
+                "comes from)."),
+          paste("# The matching _creator and _license columns give the attribution,",
+                "and the matching"),
+          "# _shows_dead columns mark photos of dead animals.",
           sprintf("# Selection: country=%s; groups=%s; status=%s; years=%s; rows=%d",
                   paste(filters$countries(), collapse = "|"), groups, status,
                   paste(filters$years(), collapse = "-"), nrow(selection))

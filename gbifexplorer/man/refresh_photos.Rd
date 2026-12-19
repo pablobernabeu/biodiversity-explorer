@@ -26,12 +26,13 @@ up to date. Every row is kept. A species for which no photo is found keeps
 its old one, unless that one has no Creative Commons licence or sits on a
 server that refuses to display its images on other sites. The species is then
 left without a photo. Records that GBIF no longer holds get no photo of their
-own.
+own. Records without a photo of their own then take one taken nearby (see
+\code{\link[=add_nearby_photos]{add_nearby_photos()}}).
 }
 \details{
 Requires network access to GBIF and iNaturalist. iNaturalist asks for no more
 than one request a second, so a database of a few hundred species takes
-about ten minutes.
+about half an hour.
 }
 \examples{
 \dontrun{

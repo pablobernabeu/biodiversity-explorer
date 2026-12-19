@@ -79,8 +79,10 @@ Creative Commons GBIF photo of the species, preferring human observations
 and skipping organisms recorded as dead. Species without any such photo are
 left out. The record photo (\code{occurrence_image_url}, with its creator and
 licence) is the record's own GBIF image, kept only under a recognised
-Creative Commons licence. The \code{vitality} column says whether the organism
-was found alive or dead, where the record states it.
+Creative Commons licence. A record without one takes a photo of its species
+taken nearby, from an iNaturalist observation (see \code{\link[=add_nearby_photos]{add_nearby_photos()}}).
+The \code{vitality} column says whether the organism was found alive or dead,
+where the record states it.
 
 Two further columns, \code{image_shows_dead} and \code{occurrence_image_shows_dead},
 flag the photos that show a dead animal, so that an application can warn

@@ -143,6 +143,25 @@ test_that("bundled record photos all carry an open licence", {
   expect_lt(mean(is.na(species$image_url)), 0.01)
 })
 
+test_that("bundled records without a photo mostly show one taken nearby", {
+  data <- load_biodiversity_data(default_db_path())
+  missing <- data[is.na(occurrence_image_url)]
+  nearby <- missing[!is.na(nearby_image_url)]
+  expect_gt(nrow(nearby) / nrow(missing), 0.7)
+  # Records with a photo of their own take none.
+  expect_true(all(is.na(data[!is.na(occurrence_image_url)]$nearby_image_url)))
+  # Each comes from an openly licensed iNaturalist observation of a living
+  # organism, and no record shows a photo that is another's own.
+  expect_true(all(grepl("^CC", nearby$nearby_image_license)))
+  expect_true(all(grepl("^https://www\\.inaturalist\\.org/observations/[0-9]+$",
+                        nearby$nearby_image_record)))
+  expect_false(any(nearby$nearby_image_shows_dead %in% c(TRUE, 1)))
+  expect_false(any(nearby$nearby_image_url %in% data$occurrence_image_url))
+  expect_true(all(nearby$nearby_image_km >= 0))
+  # Most records of a species show different photos.
+  expect_gt(length(unique(nearby$nearby_image_url)) / nrow(nearby), 0.7)
+})
+
 test_that("bundled photos of dead animals are flagged and are a small minority", {
   data <- load_biodiversity_data(default_db_path())
   own <- data[!is.na(occurrence_image_url)]

@@ -182,9 +182,12 @@ photo_selection_note <- function() {
         "an unambiguous synonym. Failing that, they are a Creative Commons GBIF",
         "photo of the species, preferring human observations and skipping",
         "organisms recorded as dead. Record photos are each record's own GBIF",
-        "image, kept only under a Creative Commons licence. Photos that show a",
-        "dead animal are flagged, from the record's vitality and type or from",
-        "a visual check with an AI model.")
+        "image, kept only under a Creative Commons licence. A record without one",
+        "takes the nearest Creative Commons photo of its species that no closer",
+        "record has taken, from a research-grade iNaturalist observation of a",
+        "wild organism, annotated as alive for animals. Photos that show a dead",
+        "animal are flagged, from the record's vitality and type or from a",
+        "visual check with an AI model.")
 }
 
 # Write the curated sample to an indexed, vacuumed SQLite database (internal).
@@ -262,8 +265,10 @@ build_manifest <- function(method, years, licenses, min_obs, max_obs,
 #' and skipping organisms recorded as dead. Species without any such photo are
 #' left out. The record photo (`occurrence_image_url`, with its creator and
 #' licence) is the record's own GBIF image, kept only under a recognised
-#' Creative Commons licence. The `vitality` column says whether the organism
-#' was found alive or dead, where the record states it.
+#' Creative Commons licence. A record without one takes a photo of its species
+#' taken nearby, from an iNaturalist observation (see [add_nearby_photos()]).
+#' The `vitality` column says whether the organism was found alive or dead,
+#' where the record states it.
 #'
 #' Two further columns, `image_shows_dead` and `occurrence_image_shows_dead`,
 #' flag the photos that show a dead animal, so that an application can warn
@@ -370,6 +375,12 @@ build_sample <- function(db_file,
                          max_per_group, max_per_country, min_threatened,
                          nrow(countries), doi)
   write_sample_db(curated, db_file, meta = meta)
+  # Like the records' own photos, nearby photos can be added later, so failing
+  # to fetch them is not fatal.
+  tryCatch(curated <- add_nearby_photos(db_file, quiet = quiet), error = function(e) {
+    warning("No nearby photos could be added. Run add_nearby_photos() on the ",
+            "database to add them. ", conditionMessage(e), call. = FALSE)
+  })
   if (!is.na(doi) && nzchar(doi)) {
     writeLines(doi, file.path(dirname(db_file), "gbif_download_doi.txt"))
     if (!quiet) message("- GBIF download DOI: ", doi, " (saved alongside the database)")
@@ -387,11 +398,12 @@ build_sample <- function(db_file,
 #' its old one, unless that one has no Creative Commons licence or sits on a
 #' server that refuses to display its images on other sites. The species is then
 #' left without a photo. Records that GBIF no longer holds get no photo of their
-#' own.
+#' own. Records without a photo of their own then take one taken nearby (see
+#' [add_nearby_photos()]).
 #'
 #' Requires network access to GBIF and iNaturalist. iNaturalist asks for no more
 #' than one request a second, so a database of a few hundred species takes
-#' about ten minutes.
+#' about half an hour.
 #'
 #' @param db_file Path to a database produced by [build_sample()]. It is
 #'   rewritten in place.
@@ -405,12 +417,16 @@ build_sample <- function(db_file,
 #' }
 #' @export
 refresh_photos <- function(db_file, request_delay = 0.2, quiet = FALSE) {
-  refresh_photos_with(
+  out <- refresh_photos_with(
     db_file,
     image_lookup = make_image_lookup(request_delay),
     media_lookup = function(ids) fetch_occurrence_media(ids, request_delay),
     quiet = quiet
   )
+  photos <- attr(out, "species_photos")
+  out <- add_nearby_photos(db_file, quiet = quiet)
+  data.table::setattr(out, "species_photos", photos)
+  invisible(out)
 }
 
 # refresh_photos() with injectable lookups, so that it can be tested offline
@@ -426,9 +442,11 @@ refresh_photos_with <- function(db_file, image_lookup, media_lookup, quiet = FAL
   # that it was taken from.
   if (!"image_shows_dead" %in% names(data)) data[, image_shows_dead := NA]
   data[, was_flagged := image_shows_dead %in% TRUE]
+  # Nearby photos stand in for records' own, so they go too, and
+  # refresh_photos() then chooses them again.
   stale <- intersect(c("vitality", "image_shows_dead", "occurrence_image_url",
                        "occurrence_image_creator", "occurrence_image_license",
-                       "occurrence_image_shows_dead"), names(data))
+                       "occurrence_image_shows_dead", nearby_columns()), names(data))
   if (length(stale) > 0) data[, (stale) := NULL]
 
   if (!quiet) message(sprintf("- Fetching the photos of %d records ...", nrow(data)))

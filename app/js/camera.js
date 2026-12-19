@@ -75,19 +75,28 @@ function freeCentre({
 
 // Popups open clear of the panels too. Every popup inherits these options. On
 // phones they also stay below the map's own buttons, which would otherwise hide
-// a popup's close button.
+// a popup's close button. The species card steps aside while a popup is open,
+// and the buttons then sit just below the bar, so their place is measured from
+// there.
 export function reservePopupSpace() {
   if (!map) return;
   const edges = covered(false);
   let { top } = edges;
   if (isNarrow()) {
-    map.getContainer().querySelectorAll('.leaflet-top .leaflet-control').forEach((control) => {
-      top = Math.max(top, control.getBoundingClientRect().bottom + GAP);
+    const bar = document.querySelector('.country-bar').getBoundingClientRect().bottom;
+    map.getContainer().querySelectorAll('.leaflet-top').forEach((corner) => {
+      const from = corner.getBoundingClientRect().top;
+      corner.querySelectorAll('.leaflet-control').forEach((control) => {
+        top = Math.max(top, bar + control.getBoundingClientRect().bottom - from + GAP);
+      });
     });
   }
+  // On wide screens the species card and the legend take the right-hand column,
+  // and would cover a popup's close button and its step to the next record.
+  const right = isNarrow() ? GAP : covered().right;
   const { options } = window.L.Popup.prototype;
   options.autoPanPaddingTopLeft = window.L.point(edges.left, top);
-  options.autoPanPaddingBottomRight = window.L.point(GAP, GAP);
+  options.autoPanPaddingBottomRight = window.L.point(right, GAP);
 }
 
 // Every move goes through here. 'Back' can then return to where the map was going

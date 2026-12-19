@@ -28,7 +28,9 @@ licensed records, resolves one IUCN status per species and gives each species
 a common name and an attributed photo. The species photo comes from those that
 the iNaturalist community chose for the species, or else from a GBIF record of
 an organism not recorded as dead. Each record also keeps its own photo, where
-GBIF holds one under a Creative Commons licence.
+GBIF holds one under a Creative Commons licence. A record without one takes a
+photo of its species taken nearby, from an iNaturalist observation of a wild
+organism.
 
 ```r
 library(gbifexplorer)
@@ -94,6 +96,18 @@ was alive, so check the photos of a new sample before relying on the flags.
 
 ```r
 refresh_photos("biodiversity.db")
+```
+
+It ends by giving each record without a photo of its own a photo of its species
+taken nearby by someone else, which `add_nearby_photos()` can also do on its
+own. These come from research-grade iNaturalist observations of wild organisms,
+annotated as alive for animals. Each record takes the nearest photo that no
+closer record has taken, so that the records of a species show different
+photos. iNaturalist asks for no more than one request a second, so this step
+takes about a quarter of an hour for a few hundred species.
+
+```r
+add_nearby_photos("biodiversity.db")
 ```
 
 ## Explore

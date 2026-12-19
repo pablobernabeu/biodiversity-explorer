@@ -446,6 +446,42 @@ describe('Choosing countries', () => {
     cy.contains('.stat', 'Observations').should('be.visible')
   })
 
+  it('closes the colour key on a phone with its button, Escape or a press elsewhere', () => {
+    cy.viewport(390, 844)
+    visit('?country=Peru')
+    settle()
+    const key = () => cy.contains('button', 'Colour key')
+    const closed = () => {
+      cy.get('.legend__body').should('not.be.visible')
+      key().should('have.attr', 'aria-expanded', 'false')
+    }
+    key().click()
+    cy.get('.legend__body').should('be.visible')
+    cy.get('.legend__close').should('be.visible').click()
+    closed()
+
+    key().click()
+    cy.document().then((doc) => doc.dispatchEvent(
+      new doc.defaultView.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    ))
+    closed()
+
+    // A press on another country only closes the key, as a press that closes a
+    // popup does, and the next one chooses the country.
+    key().click()
+    at(4, -73, 'click') // Colombia
+    closed()
+    shows('Peru')
+    at(4, -73, 'click')
+    shows('Colombia')
+
+    // A button elsewhere closes the key and does its own work.
+    key().click()
+    cy.contains('button', 'Filters').click()
+    closed()
+    cy.get('.sidebar').should('be.visible')
+  })
+
   it('never leaves a phone between two distant countries', () => {
     cy.viewport(390, 844)
     const showsDots = () => {

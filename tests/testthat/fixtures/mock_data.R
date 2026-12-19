@@ -53,6 +53,12 @@ mock_data <- function() {
                              "https://example.org/own/6.jpg"),
     occurrence_image_creator = c(NA, "G. Spotter", "H. Watcher", NA, NA, "I. Walker"),
     occurrence_image_license = c(NA, "CC BY 4.0", "CC0 1.0", NA, NA, "CC BY 4.0"),
-    occurrence_image_shows_dead = c(NA, FALSE, FALSE, NA, NA, TRUE)
+    occurrence_image_shows_dead = c(NA, FALSE, FALSE, NA, NA, TRUE),
+    nearby_image_url = c(NA, NA, NA, NA, "https://example.org/near/5.jpg", NA),
+    nearby_image_creator = c(NA, NA, NA, NA, "J. Hiker", NA),
+    nearby_image_license = c(NA, NA, NA, NA, "CC BY-NC 4.0", NA),
+    nearby_image_record = c(NA, NA, NA, NA, "https://www.inaturalist.org/observations/5", NA),
+    nearby_image_km = c(NA, NA, NA, NA, 12.3, NA),
+    nearby_image_shows_dead = c(NA, NA, NA, NA, FALSE, NA)
   )
 }

@@ -720,7 +720,8 @@ body.controls-hidden .sidebar-toggle {
   max-width: 240px;
 
   // Only phones fold the legend (see the end of this sheet).
-  &__toggle { display: none; }
+  &__toggle,
+  &__close { display: none; }
 
   &__title {
     font-size: 0.72rem;
@@ -1075,6 +1076,13 @@ body.controls-hidden .sidebar-toggle {
     font-size: 0.7rem;
     color: var(--bio-muted);
     margin-bottom: 6px;
+  }
+
+  // The record that a photo taken nearby comes from.
+  .bio-popup__source {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   &__meta {
@@ -1535,6 +1543,7 @@ body.controls-hidden .sidebar-toggle {
   }
 
   .legend {
+    position: relative;
     grid-column: 1 / -1;
     grid-row: 4;
     justify-self: end;
@@ -1553,15 +1562,37 @@ body.controls-hidden .sidebar-toggle {
       color: var(--bio-ink);
     }
 
+    &__close {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border: none;
+      border-radius: var(--bio-radius);
+      background: none;
+      font-size: 1.05rem;
+      color: var(--bio-muted);
+    }
+
     &__body {
       display: none;
       padding: 4px 16px 14px;
     }
+    &--open .legend__close { display: grid; }
     &--open .legend__body { display: block; }
   }
 
-  // The map's own buttons go below the bar, whose height changes.
-  .leaflet-top { top: calc(var(--bar-bottom, 46px) - 2px); }
+  // A record's popup needs the whole map, so the species card steps aside while
+  // one is open, and for a moment after it comes back takes no presses
+  // (app/js/popups.js).
+  body.record-open .focus-card { display: none; }
+  body.card-returning .focus-card { pointer-events: none; }
+
+  // The map's own buttons go below the bar, whose height changes, and below the
+  // species card while it shows (app/js/panels.js).
+  .leaflet-top { top: calc(max(var(--bar-bottom, 46px), var(--card-bottom, 0px) + 8px) - 2px); }
 
   .leaflet-top.leaflet-left,
   body.controls-hidden .leaflet-top.leaflet-left { left: 2px; }

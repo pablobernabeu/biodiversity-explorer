@@ -74,9 +74,13 @@ prefers human observations to specimens and skips organisms recorded as dead.
 
 Every popup used to show the species photo, so all the records of a species
 looked alike. Each record now keeps its own photo where GBIF holds one, and the
-popup credits it as a photo from that record. A record without a photo of its
-own shows the species photo, labelled as not from that record. The popup also
-notes when the organism was found dead, as recorded in the Darwin Core
+popup credits it as a photo from that record. Nearly half the records have
+none, however. Bird counts, camera-trap tallies and museum specimens rarely come
+with a photo that may be shown. Such a record shows a photo of its species that
+someone took nearby, and the popup says how far away and links to the
+observation it comes from. Only where there is no such photo does it show the
+species photo, labelled as not from that record. The popup also notes when the
+organism was found dead, as recorded in the Darwin Core
 `vitality` field. Every photo in a popup takes the same height, so a tall photo
 does not push the popup off the map.
 
@@ -95,6 +99,31 @@ have a photo of their own. Of the 463 species, 441 have a photo from
 iNaturalist and 20 a photo from GBIF. The other two, *Culicoides imicola* and
 *Pristimantis carranguerorum*, have no photo that can be shown, and the app
 says so.
+
+`add_nearby_photos()` finds the photos taken nearby, and `refresh_photos()`
+ends with it. It looks for research-grade iNaturalist observations of the
+species, which the community has identified to species, of wild organisms and
+with a photo under a Creative Commons licence. It searches within 5 degrees of a
+country's records of the species, because a photo from another continent says
+little about a record and a wider search would double the time the step takes.
+For animals, it takes only observations annotated as alive, so that no photo of
+a dead animal arrives without a screen. Each record takes the nearest photo that
+no closer record has taken. Where there are fewer photos than records, each
+photo serves as few records as it can, and the species photo takes the records
+furthest from them. Photos that the sample already shows, as a record's own or
+as a species photo, are left out. iNaturalist asks for no more than one request
+a second, so the step took 21 minutes for the committed sample.
+
+The committed sample gained these photos on 2026-12-19. Of the 8,085 records
+without a photo of their own, 6,270 now show one taken nearby, and 5,074
+different photos serve them. Half were taken within 67 km of their record and
+nine in ten within 520 km. Across the sample, 14,542 different photos now
+appear, against 9,754 before. The records whose photo also appears on five or
+more others fell from 7,690 to 2,202, and no photo now appears on more than 51
+records, against 115 before. Most of the 2,202 belong to species of which
+iNaturalist holds few or no suitable photos near their records. Some are rarely
+photographed at all, some are domestic or cultivated, and others, such as
+mosquitoes and fleas, are seldom annotated as alive.
 
 ### Photos of dead animals
 
@@ -121,6 +150,11 @@ them. Most of the other 25 show an animal that looks alive. Of the photos of
 animals that GBIF records as alive, 300 were viewed and 974 were not. Photos
 added by a later rebuild or refresh are marked from their records only, until
 someone checks them and extends the list.
+
+Photos taken nearby avoid most of this, because those of animals come only from
+observations annotated as alive. None of them is flagged. A look at 60 of them,
+drawn at random, found no dead animal, although a few showed a cultivated plant
+or what may be a pet.
 
 ## The gbifexplorer package
 
@@ -235,6 +269,26 @@ it has been clicked, and the map after a click on one of its dots. While a
 popup is open, the left and right keys step through records and no longer pan
 the map. `popups.js` orders the records and takes their steps, `card.js` takes
 the species card's, and `steps.js` turns keys and swipes into steps.
+
+### Panels on a phone
+
+On a phone, the panels and the map share one narrow screen, so the panels take
+turns. A record's popup needs the whole map, so the species card steps aside
+while one is open and comes back when it closes. For half a second after it
+returns, the card takes no presses, so that the second tap of a double tap on
+the popup's close button cannot land on it. The map's zoom and basemap buttons
+sit below the bar, and below the species card while it shows, which would
+otherwise cover them.
+
+The colour key folds under a button. Once open, it closes with its own close
+button, with Escape or with a press anywhere else. A press on the map then only
+closes the key, as a press that closes a popup does, so that it cannot also
+switch the country. Opening the key or the controls also puts the welcome card
+away, as it would lie over them.
+
+On wider screens, a popup opens clear of the right-hand column, where the
+species card and the legend would cover its close button and its step to the
+next record.
 
 ### Keeping the map quick
 

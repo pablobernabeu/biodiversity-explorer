@@ -26,7 +26,8 @@ load_occurrences <- function(db_file) {
   data <- data.table::as.data.table(raw)
   data[, event_date := as.Date(event_date)]
   # SQLite has no logical type, so the flags are stored as 0 and 1.
-  flags <- intersect(c("image_shows_dead", "occurrence_image_shows_dead"), names(data))
+  flags <- intersect(c("image_shows_dead", "occurrence_image_shows_dead",
+                       "nearby_image_shows_dead"), names(data))
   if (length(flags) > 0) data[, (flags) := lapply(.SD, as.logical), .SDcols = flags]
   data[]
 }

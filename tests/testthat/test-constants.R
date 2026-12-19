@@ -14,12 +14,18 @@ box::use(
     IUCN_STATUS,
     THREATENED_STATUS,
     country_phrase,
+    format_km,
     format_uncertainty,
     humanize_basis,
     join_names,
     status_label
   ],
 )
+
+test_that("format_km rounds a distance as far as the places allow", {
+  expect_equal(format_km(c(0.4, 12.3, 99.6, 143, 1234.5, NA)),
+               c("under 1 km", "12 km", "100 km", "140 km", "1,230 km", ""))
+})
 
 test_that("humanize_basis and format_uncertainty format GBIF quality fields", {
   expect_equal(humanize_basis("HUMAN_OBSERVATION"), "Human observation")

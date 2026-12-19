@@ -87,8 +87,8 @@ offers the following features.
 - An interactive [Leaflet](https://leafletjs.com) [@leaflet] map on a light or
   satellite basemap, with occurrences coloured by IUCN status or by taxonomic
   group. Records with less precise coordinates are drawn fainter. Each record
-  opens a popup with its own photograph, where it has one, and a link to its
-  page on GBIF. Photographs of dead animals stay covered until the user chooses
+  opens a popup with its own photograph, or else one of its species taken
+  nearby, and a link to its page on GBIF. Photographs of dead animals stay covered until the user chooses
   to see them.
 - Countries chosen by a click on the map or from a list. Up to three can be
   shown at once, with separate figures for each.
@@ -139,7 +139,9 @@ giant tortoises under *Chelonoidis niger*, a name the Red List reserves for the
 extinct Floreana tortoise. The sampler then adds a common name for each species
 and a representative photograph, chosen from those that the iNaturalist
 community curated for it or, failing that, from GBIF. Each record keeps its own
-photograph, where it has one. The database also records how it was built,
+photograph, where it has one, and a record without one takes a photograph of
+its species taken nearby, from a research-grade iNaturalist observation of a
+wild organism. The database also records how it was built,
 including the extraction method, year range, sampling caps, licences and the
 methods used to resolve each status and to choose the photographs. The
 application shows this record in its *About & data sources* panel and writes it

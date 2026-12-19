@@ -1,3 +1,22 @@
+# gbifexplorer 0.5.0
+
+* New `add_nearby_photos()` gives each record without a photo of its own a
+  photo of its species taken nearby by someone else, so that the records of a
+  species no longer all show the same species photo. The photos come from
+  research-grade iNaturalist observations of wild organisms under a Creative
+  Commons licence, taken within about 500 km of a country's records of the
+  species. For animals, only observations annotated as alive are used, so that
+  no photo of a dead animal comes in unflagged. Each record takes the nearest
+  photo that no closer record has taken. When there are too few, the species
+  photo serves the records furthest from them. Six new columns hold the photo,
+  its creator and licence, the observation it comes from and its distance from
+  the record (`nearby_image_url`, `nearby_image_creator`,
+  `nearby_image_license`, `nearby_image_record`, `nearby_image_km` and
+  `nearby_image_shows_dead`).
+* `build_sample()` and `refresh_photos()` add these photos at the end. The
+  provenance manifest's `photo_selection` entry describes them, and a new
+  `nearby_photos_added` entry records when they were added.
+
 # gbifexplorer 0.4.0
 
 * `build_sample()` chooses better species photos. It used to take the first

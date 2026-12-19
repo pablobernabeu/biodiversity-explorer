@@ -76,6 +76,17 @@ format_uncertainty <- function(metres) {
   )
 }
 
+#' @export
+# A distance in kilometres, rounded as far as the places allow: some
+# iNaturalist observers blur where they were by up to about 20 km.
+format_km <- function(km) {
+  rounded <- ifelse(km < 100, round(km), round(km, -1))
+  ifelse(is.na(km), "", ifelse(
+    km < 1, "under 1 km",
+    paste(formatC(rounded, format = "d", big.mark = ","), "km")
+  ))
+}
+
 # Statuses that represent genuine extinction risk (used for the "threatened"
 # summary metric), drawn from the package so the definition stays in one place.
 #' @export

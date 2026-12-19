@@ -51,6 +51,16 @@ follow semantic versioning.
   around the one first opened, nearest first, which also reaches records from
   one place whose dots overlap. The buttons stay in place from one step to the
   next, and the map moves under the popup.
+- A record without a photo of its own shows a photo of its species taken
+  nearby, from a research-grade iNaturalist observation of a wild organism,
+  annotated as alive for animals. The popup says how far away it was taken and
+  links to that observation. Neighbouring records therefore show different
+  photos, where the species photo used to repeat on as many as 115 records. The
+  committed database gained these photos through the new `add_nearby_photos()`
+  in `gbifexplorer` 0.5.0.
+- On phones, the colour key has a close button, and also closes with Escape or a
+  press anywhere else. A press on the map then only closes the key, so it cannot
+  switch the country by mistake.
 
 ### Changed
 
@@ -68,6 +78,10 @@ follow semantic versioning.
 - On phones, the controls and the colour key start closed, so the map is visible
   from the start. Popups open below the map's zoom and basemap buttons, which
   could cover a popup's close button.
+- On phones, the species card steps aside while a record's popup is open and
+  comes back when it closes. The map's zoom and basemap buttons sit below the
+  card while it shows. Opening the controls or the colour key puts the welcome
+  card away, as it would otherwise lie over them.
 - The main dropdown is labelled "Country" (previously "Region"), which is what
   it selects.
 - The "Light" basemap uses the keyless Esri World Gray Canvas, because CartoDB
@@ -90,6 +104,12 @@ follow semantic versioning.
 
 ### Fixed
 
+- On phones, a record's popup opened under the species card, which hid the
+  popup's name, photo and close button. The card also covered the map's zoom
+  and basemap buttons.
+- On wide screens, a popup opened beside the species card could slide under it,
+  out of reach of its close button and its step to the next record. Popups now
+  open clear of the card and the legend.
 - A link to a focused species opens with that species in focus. The species
   could be dropped while the lists were still loading.
 - Species photos come, wherever possible, from those that the iNaturalist

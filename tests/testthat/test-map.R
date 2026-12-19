@@ -48,8 +48,20 @@ test_that("build_popups shows a record's own photo and labels the species photo"
   expect_false(grepl("example.org/img/2.jpg", popups[2], fixed = TRUE))
   # Two records of one species show their own, different photos.
   expect_match(popups[3], "https://example.org/own/3.jpg")
-  # Without a photo of its own, a record shows the species photo, labelled.
+  # Without a photo of its own, a record shows a photo taken nearby, which
+  # links to its record.
+  expect_match(popups[5], " src='https://example.org/near/5.jpg'")
+  expect_match(popups[5], paste0(
+    "Photo of this species from <a class='bio-popup__source' ",
+    "href='https://www.inaturalist.org/observations/5' target='_blank' ",
+    "rel='noopener'>a record 12 km away</a> &middot; &copy; J. Hiker &middot; CC BY-NC 4.0"
+  ), fixed = TRUE)
+  # Failing that, the species photo, labelled.
   expect_match(popups[1], "Species photo, not from this record &middot; &copy; A. Photographer")
+  # Databases built before nearby photos show the species photo instead.
+  nearby <- grep("^nearby_image_", names(mock_data()), value = TRUE)
+  older <- build_popups(mock_data()[, !nearby, with = FALSE])
+  expect_match(older[5], "Species photo, not from this record &middot; &copy; E. Field")
   # Databases built before records carried photos keep the plain credit.
   own_photo <- c("occurrence_image_url", "occurrence_image_creator",
                  "occurrence_image_license")

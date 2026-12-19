@@ -41,6 +41,7 @@ box::use(
   app/logic/constants[
     IUCN_COLORS,
     TAXON_COLORS,
+    format_km,
     format_uncertainty,
     humanize_basis,
     status_label
@@ -82,10 +83,12 @@ photo_credit <- function(url, creator, license, label = "Photo") {
          "No photo available")
 }
 
-# The photo for each popup: the record's own photo where it has one, and
-# otherwise the species photo, labelled so that it is not taken for this
-# record. `shows_dead` says which photos need a screen. Databases built before
-# records carried photos show the species photo with a plain credit.
+# The photo for each popup: the record's own photo where it has one. Failing
+# that, a photo of the species that someone took nearby, which links to its
+# record and says how far away it was taken, and otherwise the species photo.
+# Neither can be taken for a photo of this record. `shows_dead` says which
+# photos need a screen. Databases built before records carried photos show the
+# species photo with a plain credit.
 popup_photos <- function(rows) {
   # A database without the flags cannot say which photos show a dead animal.
   flag <- function(name) if (name %in% names(rows)) rows[[name]] else rep(NA, nrow(rows))
@@ -95,14 +98,28 @@ popup_photos <- function(rows) {
                                       rows$image_license)))
   }
   own <- has_photo(rows$occurrence_image_url)
+  nearby <- rep(FALSE, nrow(rows))
+  nearby_credit <- rep("", nrow(rows))
+  if ("nearby_image_url" %in% names(rows)) {
+    nearby <- !own & has_photo(rows$nearby_image_url)
+    nearby_credit <- photo_credit(
+      rows$nearby_image_url, rows$nearby_image_creator, rows$nearby_image_license,
+      sprintf(paste0("Photo of this species from <a class='bio-popup__source' href='%s' ",
+                     "target='_blank' rel='noopener'>a record %s away</a> &middot;"),
+              safe_url(rows$nearby_image_record), format_km(rows$nearby_image_km))
+    )
+  }
+  pick <- function(own_value, nearby_value, species_value) {
+    ifelse(own, own_value, ifelse(nearby, nearby_value, species_value))
+  }
   list(
-    url = ifelse(own, rows$occurrence_image_url, rows$image_url),
-    shows_dead = ifelse(own, flag("occurrence_image_shows_dead"),
-                        flag("image_shows_dead")),
-    credit = ifelse(
-      own,
+    url = pick(rows$occurrence_image_url, flag("nearby_image_url"), rows$image_url),
+    shows_dead = pick(flag("occurrence_image_shows_dead"), flag("nearby_image_shows_dead"),
+                      flag("image_shows_dead")),
+    credit = pick(
       photo_credit(rows$occurrence_image_url, rows$occurrence_image_creator,
                    rows$occurrence_image_license, "Photo from this record &middot;"),
+      nearby_credit,
       photo_credit(rows$image_url, rows$image_creator, rows$image_license,
                    "Species photo, not from this record &middot;")
     )

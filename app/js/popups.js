@@ -12,6 +12,7 @@ import { bring } from './camera';
 const PLACEHOLDER = /^<p data-record=(\d+)>/;
 const FOCUS_DOT = 'bio-focus-dot'; // the focused species' dots (app/view/map.R)
 const DIRECTIONS = { prev: -1, next: 1 };
+const RETURN = 500; // milliseconds: as long as the map ignores a double click
 
 const requested = {};
 let map = null;
@@ -87,6 +88,19 @@ function isWhole(popup) {
 
 export const isRecordOpen = () => open !== null;
 
+// On phones the species card steps aside while a record's popup is open, as the
+// popup needs the whole map (see main.scss). The card comes back where the
+// popup's close button was, so for a moment it takes no presses, and the second
+// tap of a double tap cannot land on it.
+let returning = null;
+function markOpen(isOpen) {
+  const { classList } = document.body;
+  classList.toggle('record-open', isOpen);
+  classList.toggle('card-returning', !isOpen);
+  clearTimeout(returning);
+  if (!isOpen) returning = setTimeout(() => classList.remove('card-returning'), RETURN);
+}
+
 // Open the popup of the record before (-1) or after (1) this one. While the
 // popup can be seen whole, the next one opens in its place and the map moves
 // under it. The answer is whether there is such a record.
@@ -129,6 +143,7 @@ export function attachPopups(leafletMap) {
   map.on('moveend', () => { panning = false; });
   map.on('popupopen', ({ popup }) => {
     open = popup;
+    markOpen(true);
     // A popup that the user opens starts a new order.
     if (!stepping) order = nearestFirst(dotOf(popup));
     showPager(popup);
@@ -138,7 +153,10 @@ export function attachPopups(leafletMap) {
     Shiny.setInputValue(`${map.id}_record`, id, { priority: 'event' });
   });
   map.on('popupclose', ({ popup }) => {
-    if (open === popup) open = null;
+    if (open === popup) {
+      open = null;
+      markOpen(false);
+    }
     delete popup.options.autoPan; // eslint-disable-line no-param-reassign
   });
 
