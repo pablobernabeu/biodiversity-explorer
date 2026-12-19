@@ -88,8 +88,8 @@ offers the following features.
   satellite basemap, with occurrences coloured by IUCN status or by taxonomic
   group. Records with less precise coordinates are drawn fainter. Each record
   opens a popup with its own photograph, or else one of its species taken
-  nearby, and a link to its page on GBIF. Photographs of dead animals stay covered until the user chooses
-  to see them.
+  nearby, and a link to its page on GBIF. Photographs of dead animals stay
+  covered until the user chooses to see them, one at a time or all at once.
 - Countries chosen by a click on the map or from a list. Up to three can be
   shown at once, with separate figures for each.
 - Filters for taxonomic group, conservation status and year. The group and

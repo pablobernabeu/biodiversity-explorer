@@ -45,6 +45,10 @@ follow semantic versioning.
   species card. It says what the photo shows, and a click reveals it. The photos
   are marked from the GBIF record or from a visual check, described in
   `docs/TECHNICAL.md`. They make up about 2% of the photos.
+- A box under each covered photo, 'Show all photos of dead animals', reveals
+  them all: those on the page and those in every popup and card opened later.
+  The browser keeps the choice for later visits, and clearing the box covers
+  them again.
 - The species card and the record popups step to their neighbours, with arrow
   buttons on the card, the arrow keys or a sideways swipe on a phone. The card
   goes through the species list in order. A popup goes through the records

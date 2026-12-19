@@ -1010,6 +1010,26 @@ body.controls-hidden .sidebar-toggle {
 
 .bio-popup .photo-screen__button { margin: 8px 0 2px; }
 
+// Shows every photo of a dead animal, or covers them all again.
+.photo-screen__all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  margin: 0;
+  color: var(--bio-muted);
+  font-size: 0.76rem;
+  font-weight: 400;
+  cursor: pointer;
+
+  input {
+    margin: 0;
+    accent-color: var(--bio-primary);
+  }
+}
+
+.focus-card .photo-screen__all { padding: 4px 18px 0; }
+
 // The card's photo runs to its edges, and so does the screen over it.
 .focus-card .photo-screen__button {
   min-height: 190px;

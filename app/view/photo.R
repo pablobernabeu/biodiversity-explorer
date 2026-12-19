@@ -2,7 +2,8 @@
 #
 # The linked photo shared by the map popups and the species card. A photo that
 # shows a dead animal is covered by a screen, and loads only when the user
-# clicks to see it (the click is handled in app/js/index.js).
+# clicks to see it. A box under it shows every such photo at once, until it is
+# cleared (both are handled in app/js/photos.js).
 
 box::use(
   htmltools[htmlEscape],
@@ -46,7 +47,11 @@ photo_html <- function(url, alt, shows_dead, card, link_class, img_class) {
     "<button type='button' class='photo-screen__button'>",
     "<span class='photo-screen__notice'>This photo shows a dead animal.</span>",
     "<span class='photo-screen__action'>Click if you wish to see it</span>",
-    "</button>", link, "</div>"
+    "</button>", link,
+    "<label class='photo-screen__all'>",
+    "<input type='checkbox' class='photo-screen__allow'> ",
+    "Show all photos of dead animals</label>",
+    "</div>"
   )
   ifelse(present, ifelse(covered, screen, link), "")
 }

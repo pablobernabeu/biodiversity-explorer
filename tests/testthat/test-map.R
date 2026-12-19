@@ -82,6 +82,10 @@ test_that("build_popups covers photos of dead animals", {
   expect_match(popups[6], "data-src='https://example.org/own/6.jpg'")
   expect_false(grepl(" src='", popups[6], fixed = TRUE))
   expect_match(popups[6], "rel='noopener' hidden>", fixed = TRUE)
+  # A box under the screen shows every photo of a dead animal at once.
+  expect_match(popups[6], "<input type='checkbox' class='photo-screen__allow'> ", fixed = TRUE)
+  expect_match(popups[6], "Show all photos of dead animals</label>", fixed = TRUE)
+  expect_false(grepl("photo-screen__allow", popups[2], fixed = TRUE))
   expect_match(popups[2], " src='https://example.org/own/2.jpg'")
   # Databases without the flags show every photo.
   flags <- c("image_shows_dead", "occurrence_image_shows_dead")

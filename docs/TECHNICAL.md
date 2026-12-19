@@ -132,6 +132,13 @@ stay in the sample, but a screen covers each one, says that the photo shows a
 dead animal and reveals it on a click. The photo does not load before the click.
 Plants are never covered, so herbarium sheets show as usual.
 
+A box under each screen, 'Show all photos of dead animals', is for readers who
+would rather not click each one. Ticked, it reveals every such photo on the
+page, and each popup or card that opens later shows its photo uncovered, with
+the box ticked. The browser keeps the choice for later visits, and clearing any
+of the boxes covers all the photos again. `app/js/photos.js` handles both the
+screens and the box.
+
 Two columns mark these photos, `occurrence_image_shows_dead` for the record's
 own photo and `image_shows_dead` for the species photo. A photo is marked when
 GBIF records the animal as dead or as a collected specimen. Most records leave

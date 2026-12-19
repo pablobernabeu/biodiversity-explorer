@@ -45,6 +45,7 @@ test_that("detail_server covers a species photo that shows a dead animal", {
         html <- as.character(output$card$html)
         expect_match(html, "This photo shows a dead animal")
         expect_match(html, "data-src='https://example.org/img/4.jpg'")
+        expect_match(html, "Show all photos of dead animals")
       }
     )
   }
