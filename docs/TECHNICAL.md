@@ -207,6 +207,35 @@ to the 17 countries and simplifies them to 113 KB. The outlines are never drawn.
 Natural Earth shows which state controls a territory in practice, and using its
 outlines takes no position on disputed borders.
 
+### Stepping from one card to the next
+
+The species card and each record's popup carry two arrow buttons that step to a
+neighbouring card. The arrow keys do the same, and so does a sideways swipe
+across the card on a phone, to the left for the next card, as in a photo
+gallery.
+
+The species card steps through the 'Focus on a species' list in its own
+alphabetical order, and each step counts as a pick in that list. A popup steps
+through records in order of distance from the dot first opened, so that its
+neighbours are the records around it. Records from the same place come first.
+Their dots lie on top of one another, and a click reaches only the top one. A
+popup of the focused species steps through that species' records alone, and
+any other popup through the remaining records.
+
+The buttons never move between two presses, so that a quick second press lands
+where the first did. The card's buttons sit along its top edge, which stays put
+when the next species needs more or less room, and a popup's sit along its
+foot, which stays on the record's dot. The next popup opens where the last one
+was, and the map moves under it until the new record's dot lies under the tip.
+Only the contents slide in. On phones, a popup also stays below the map's zoom
+and basemap buttons, which could otherwise cover its close button.
+
+The arrow keys act on whatever holds the keyboard focus: the species card once
+it has been clicked, and the map after a click on one of its dots. While a
+popup is open, the left and right keys step through records and no longer pan
+the map. `popups.js` orders the records and takes their steps, `card.js` takes
+the species card's, and `steps.js` turns keys and swipes into steps.
+
 ### Keeping the map quick
 
 Two changes in December 2026 kept the map usable with several countries on it.

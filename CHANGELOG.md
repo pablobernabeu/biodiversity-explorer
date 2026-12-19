@@ -45,6 +45,12 @@ follow semantic versioning.
   species card. It says what the photo shows, and a click reveals it. The photos
   are marked from the GBIF record or from a visual check, described in
   `docs/TECHNICAL.md`. They make up about 2% of the photos.
+- The species card and the record popups step to their neighbours, with arrow
+  buttons on the card, the arrow keys or a sideways swipe on a phone. The card
+  goes through the species list in order. A popup goes through the records
+  around the one first opened, nearest first, which also reaches records from
+  one place whose dots overlap. The buttons stay in place from one step to the
+  next, and the map moves under the popup.
 
 ### Changed
 
@@ -60,7 +66,8 @@ follow semantic versioning.
 - The contents of a popup are sent when it is opened. A change of country used
   to send every popup in advance, so it now takes about a tenth of the data.
 - On phones, the controls and the colour key start closed, so the map is visible
-  from the start.
+  from the start. Popups open below the map's zoom and basemap buttons, which
+  could cover a popup's close button.
 - The main dropdown is labelled "Country" (previously "Region"), which is what
   it selects.
 - The "Light" basemap uses the keyless Esri World Gray Canvas, because CartoDB

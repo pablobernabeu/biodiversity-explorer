@@ -231,6 +231,7 @@ filters_server <- function(id, data) {
       status  = reactive(input$status),
       years   = reactive(input$years),
       species = focused,
+      species_list = available_species,
       lost_focus = lost_focus,
       clear = function() {
         updateSelectizeInput(session, "groups", selected = character(0))

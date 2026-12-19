@@ -1,6 +1,7 @@
 // The Shiny inputs that hold the choice of countries: the 'Country' list, and a
 // hidden list for any other countries kept on the map (see app/view/filters.R).
-// Only this file reads or writes them.
+// Only this file reads or writes them. It also reads the 'Focus on a species'
+// list, and steps through it for the species card.
 
 const SEPARATOR = ',';
 const ids = {};
@@ -37,6 +38,23 @@ export const readCountries = () => (
 );
 
 export const focusedSpecies = () => element('species').value;
+
+// The species before (-1) or after (1) the focused one, in the order of the list.
+// The list changes at once when a species is picked, so quick steps go on from
+// one another before the server has answered.
+export function neighbourSpecies(direction) {
+  const { selectize } = element('species');
+  const names = Object.values(selectize.options)
+    .sort((a, b) => a.$order - b.$order)
+    .map((option) => option.value)
+    .filter((name) => name !== ''); // 'All species'
+  const at = names.indexOf(selectize.getValue());
+  return at < 0 ? undefined : names[at + direction];
+}
+
+export function writeSpecies(name) {
+  element('species').selectize.setValue(name);
+}
 
 // Set both lists in one step, so that Shiny sends them together. `species` asks
 // the server to bring back a focus that an earlier change of country ended.

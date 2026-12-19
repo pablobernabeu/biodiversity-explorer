@@ -2,10 +2,12 @@
 #
 # The focused-species card. Hidden until the user picks a species, then it
 # fades in (top-right) with a photo, conservation badge, taxonomy and the
-# number of times the species was observed in each country shown.
+# number of times the species was observed in each country shown. Buttons at
+# its top step to the species before and after it in the 'Focus on a species'
+# list. The browser takes those steps (app/js/card.js), as a pick in the list.
 
 box::use(
-  shiny[HTML, NS, div, moduleServer, renderUI, span, tags, uiOutput],
+  shiny[HTML, NS, div, icon, moduleServer, reactive, renderUI, span, tags, uiOutput],
 )
 
 box::use(
@@ -52,8 +54,35 @@ count_line <- function(shown, countries) {
   paste(each, collapse = ", ")
 }
 
+# The buttons that step to the species before and after `focus` in `choices`,
+# the list's order, with its place in that list. A species alone in the list has
+# none. A button at either end of the list is disabled, so that the other stays
+# where it is.
 #' @export
-detail_server <- function(id, data, filtered, focused, countries) {
+species_pager <- function(focus, choices) {
+  at <- match(focus, choices)
+  if (is.na(at) || length(choices) < 2) return(NULL)
+  step <- function(direction, target, label, arrow) {
+    tags$button(
+      type = "button", class = "card-pager__step", `data-step` = direction,
+      `aria-label` = if (is.null(target)) label else paste0(label, ": ", target),
+      title = target, disabled = if (is.null(target)) NA,
+      icon(arrow, `aria-hidden` = "true")
+    )
+  }
+  div(
+    class = "card-pager", role = "group", `aria-label` = "Species in the list",
+    step("prev", if (at > 1) choices[at - 1], "Previous species", "chevron-left"),
+    span(class = "card-pager__count",
+         sprintf("%d of %d species", at, length(choices))),
+    step("next", if (at < length(choices)) choices[at + 1], "Next species", "chevron-right")
+  )
+}
+
+# `choices` gives the species in the order of the 'Focus on a species' list.
+#' @export
+detail_server <- function(id, data, filtered, focused, countries,
+                          choices = reactive(character(0))) {
   moduleServer(id, function(input, output, session) {
     output$card <- renderUI({
       focus <- focused()
@@ -69,7 +98,10 @@ detail_server <- function(id, data, filtered, focused, countries) {
       credit <- credit_line(record$image_url, record$image_creator, record$image_license)
 
       div(
-        class = "focus-card glass",
+        # It takes the keyboard focus when clicked, so that the arrow keys then
+        # step through the species.
+        class = "focus-card glass", tabindex = "-1",
+        species_pager(focus, choices()),
         # An older database has no flag, and the photo is then shown as it is.
         # An older gbifexplorer reads the flag as 0 or 1.
         HTML(photo_html(

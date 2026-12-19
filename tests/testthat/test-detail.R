@@ -4,7 +4,7 @@ box::use(
 )
 
 box::use(
-  app/view/detail[count_line, detail_server],
+  app/view/detail[count_line, detail_server, species_pager],
   tests/testthat/fixtures/mock_data[mock_data],
 )
 
@@ -67,6 +67,44 @@ test_that("detail_server says when a species has no photo to show", {
       expect_match(html, "No photo available")
     }
   )
+})
+
+test_that("detail_server steps through the species list from the card", {
+  testServer(
+    detail_server,
+    args = list(
+      data = mock_data(),
+      filtered = reactive(mock_data()),
+      focused = reactive("Indri (Indri indri)"),
+      countries = reactive("Madagascar"),
+      choices = reactive(c("Indri (Indri indri)", "Ring-tailed Lemur (Lemur catta)"))
+    ),
+    {
+      html <- as.character(output$card$html)
+      expect_match(html, "1 of 2 species")
+      expect_match(html, "Next species: Ring-tailed Lemur (Lemur catta)", fixed = TRUE)
+    }
+  )
+})
+
+test_that("species_pager offers the neighbours in the list's order", {
+  choices <- c("Agouti (Dasyprocta)", "Brocket (Mazama)", "Coati (Nasua)")
+  middle <- as.character(species_pager("Brocket (Mazama)", choices))
+  expect_match(middle, "2 of 3 species")
+  expect_match(middle, "Previous species: Agouti (Dasyprocta)", fixed = TRUE)
+  expect_match(middle, "Next species: Coati (Nasua)", fixed = TRUE)
+  expect_false(grepl("disabled", middle))
+
+  # At either end, one button is disabled and the other stays where it was.
+  first <- as.character(species_pager("Agouti (Dasyprocta)", choices))
+  expect_match(first, "data-step=\"prev\"[^>]*disabled")
+  expect_false(grepl("data-step=\"next\"[^>]*disabled", first))
+  last <- as.character(species_pager("Coati (Nasua)", choices))
+  expect_match(last, "data-step=\"next\"[^>]*disabled")
+
+  # Nothing to step to.
+  expect_null(species_pager("Agouti (Dasyprocta)", choices[1]))
+  expect_null(species_pager("Tapir (Tapirus)", choices))
 })
 
 test_that("detail_server shows nothing when no species is focused", {

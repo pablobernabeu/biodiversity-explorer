@@ -33,6 +33,7 @@
   --bio-shadow-sm: 0 4px 14px rgba(16, 42, 36, 0.12);
   --bio-radius: 18px;
   --bio-radius-sm: 12px;
+  --pager-height: 40px; // the row of buttons that step between cards
 }
 
 // ---- Base -------------------------------------------------------------------
@@ -614,6 +615,7 @@ body.controls-hidden .sidebar-toggle {
   scrollbar-width: thin;
   scrollbar-color: var(--bio-border) transparent;
   animation: rise 0.4s ease both;
+  touch-action: pan-y; // a sideways swipe steps to another species (app/js/steps.js)
 
   &__photo {
     width: 100%;
@@ -1015,10 +1017,14 @@ body.controls-hidden .sidebar-toggle {
 
 // ---- Leaflet popup ----------------------------------------------------------
 
+// The foot of every popup is kept for the buttons that step to the next record
+// (see the next section). Leaflet sizes a popup before they are added.
 .leaflet-popup-content-wrapper {
+  position: relative;
+  overflow: hidden; // a record sliding in stays inside
   border-radius: var(--bio-radius-sm) !important;
   box-shadow: var(--bio-shadow) !important;
-  padding: 4px !important;
+  padding: 4px 4px calc(var(--pager-height) + 4px) !important;
 }
 
 .leaflet-popup-content {
@@ -1037,6 +1043,8 @@ body.controls-hidden .sidebar-toggle {
 }
 
 .bio-popup {
+  width: 300px; // as the placeholder, so the buttons at the foot never move sideways
+
   &__name {
     font-weight: 700;
     font-size: 1rem;
@@ -1104,6 +1112,120 @@ body.controls-hidden .sidebar-toggle {
     }
   }
 }
+
+// ---- Stepping between cards -------------------------------------------------
+// The species card steps through the species list, and a record's popup through
+// the records nearest it (app/js/steps.js). Their buttons hold still between two
+// presses: the card's lie along its top, which stays put, and a popup's along
+// its foot, which stays on the record's dot. Only the contents slide in.
+
+@media (pointer: coarse) {
+  :root { --pager-height: 48px; }
+}
+
+.card-pager,
+.record-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: var(--pager-height);
+}
+
+.card-pager {
+  padding: 0 8px;
+  border-bottom: 1px solid var(--bio-border);
+}
+
+.record-pager {
+  position: absolute;
+  inset: auto 10px 4px;
+  border-top: 1px solid var(--bio-border);
+}
+
+.card-pager__count,
+.record-pager__count {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--bio-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.card-pager__step,
+.record-pager__step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: calc(var(--pager-height) - 4px);
+  height: calc(var(--pager-height) - 4px);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--bio-primary);
+  font-size: 0.85rem;
+  transition: background 0.15s ease, color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: var(--bio-primary);
+    color: #fff;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--bio-primary);
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    color: var(--bio-muted);
+    opacity: 0.35;
+  }
+}
+
+.focus-card:focus-visible {
+  outline: 2px solid var(--bio-primary);
+  outline-offset: 2px;
+}
+
+// A card follows a finger that swipes it sideways, and springs back unless it
+// steps. The scripts move it with `translate`, which leaves `transform` to the
+// animations.
+.focus-card,
+.leaflet-popup-content-wrapper { transition: translate 0.2s ease, opacity 0.15s ease; }
+
+.focus-card.swiping,
+.leaflet-popup-content-wrapper.swiping { transition: none; }
+
+// The species card waits for the server to send the next species.
+.focus-card--leaving { opacity: 0.6; }
+
+@keyframes from-next {
+  from {
+    opacity: 0.25;
+    transform: translateX(32px);
+  }
+}
+
+@keyframes from-prev {
+  from {
+    opacity: 0.25;
+    transform: translateX(-32px);
+  }
+}
+
+// A card that a step brings does not rise into place, which would move its
+// buttons.
+.focus-card.focus-card--from-next,
+.focus-card.focus-card--from-prev { animation: none; }
+
+.focus-card__photolink { display: block; } // so that it can slide
+
+.focus-card--from-next > :not(.card-pager),
+.leaflet-popup--from-next .leaflet-popup-content { animation: from-next 0.24s ease-out; }
+
+.focus-card--from-prev > :not(.card-pager),
+.leaflet-popup--from-prev .leaflet-popup-content { animation: from-prev 0.24s ease-out; }
 
 // ---- Modals (timeline, comparison, about) -----------------------------------
 
@@ -1518,6 +1640,14 @@ body.controls-hidden .sidebar-toggle {
   .sidebar,
   .focus-card,
   .welcome-card { animation: none; }
+
+  .focus-card--from-next > :not(.card-pager),
+  .focus-card--from-prev > :not(.card-pager),
+  .leaflet-popup--from-next .leaflet-popup-content,
+  .leaflet-popup--from-prev .leaflet-popup-content { animation: none; }
+
+  .focus-card,
+  .leaflet-popup-content-wrapper { transition: none; }
 
   .btn-bio:hover,
   .btn-bio:active,

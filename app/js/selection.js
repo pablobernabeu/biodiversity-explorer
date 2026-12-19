@@ -103,6 +103,16 @@ function onSpeciesPicked() {
   if (replaced) replaced = { ...replaced, species: '' };
 }
 
+// Focus the species before (-1) or after (1) the focused one in the list, as if
+// the user had picked it there. The answer is whether there is one.
+export function pickNeighbour(direction) {
+  const name = inputs.neighbourSpecies(direction);
+  if (!name) return false;
+  inputs.writeSpecies(name);
+  onSpeciesPicked();
+  return true;
+}
+
 export function startSelection() {
   shown = inputs.readCountries();
   lead = inputs.leadCountry();

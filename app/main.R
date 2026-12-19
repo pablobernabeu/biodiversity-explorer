@@ -500,7 +500,7 @@ server <- function(id) {
                        filters$lost_focus, filters$clear)
     summary_server("summary", filtered, filters$countries)
     detail_server("detail", biodiversity_data, filtered, filters$species,
-                  filters$countries)
+                  filters$countries, filters$species_list)
     timeline_server("timeline", filtered, filters$species, filters$countries)
     compare_server("compare", compare_data)
     table_server("table", filtered, filters$countries)

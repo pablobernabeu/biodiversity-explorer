@@ -10,7 +10,9 @@
 # panels leave free (app/js/camera.js). It also draws the country names, tells
 # which country a click falls in (app/js/land.js), and opens each popup at once,
 # then asks for its contents (app/js/popups.js). Sending every popup with its
-# marker would add about a megabyte to each change of country.
+# marker would add about a megabyte to each change of country. A popup's buttons
+# step to the records nearest the one first opened, and the browser takes those
+# steps too.
 
 box::use(
   htmltools[htmlEscape],
@@ -283,7 +285,10 @@ map_server <- function(id, data, filtered, focused, color_by = reactive("status"
             stroke = TRUE, color = "#ffffff", weight = 2,
             fillColor = marker_colors(spot, mode),
             fillOpacity = 0.95,
-            popup = popup_placeholder(spot$gbif_id)
+            popup = popup_placeholder(spot$gbif_id),
+            # The class tells the browser which dots are the species' own, so
+            # that a popup steps through those alone (app/js/popups.js).
+            options = pathOptions(className = "bio-focus-dot")
           )
       }
     })

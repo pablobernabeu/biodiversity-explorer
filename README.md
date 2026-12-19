@@ -56,8 +56,8 @@ The app opens on Madagascar, with the controls in a panel beside the map.
 | **Explore by country** | Click a country on the map, by its name or anywhere on its land, or choose it from the list. Dragging and zooming only explore, and never change the country. |
 | **Keep countries side by side** | A click shows one country. A bar above the map then offers to go back, so a stray click costs nothing, or to keep the previous country as well. Up to three countries can be on the map at once, and each keeps its own figures, because their samples cannot be added up. |
 | **Compose filters** | Narrow by taxonomic group (birds, mammals, reptiles, amphibians, insects, plants), by conservation status and by year range. The lists offer what occurs in the countries shown. Your filters stay when you change country, and if nothing matches them there, the map says so and offers to clear them. |
-| **Focus a species** | Pick a species to highlight its occurrences, dim the rest, fly the map to its range, and reveal a detail card with its photo, conservation badge and taxonomy. |
-| **Inspect a record** | Click a point to see the photo taken with that record, its date and type, how precise its coordinates are and a link to the record on GBIF. A record without a photo of its own shows the species photo, labelled as such, and records of organisms found dead say so. A photo of a dead animal stays covered until you click to see it. |
+| **Focus a species** | Pick a species to highlight its occurrences, dim the rest, fly the map to its range, and reveal a detail card with its photo, conservation badge and taxonomy. The arrows on the card, the arrow keys or a swipe on a phone step to the previous or next species in the list. |
+| **Inspect a record** | Click a point to see the photo taken with that record, its date and type, how precise its coordinates are and a link to the record on GBIF. A record without a photo of its own shows the species photo, labelled as such, and records of organisms found dead say so. A photo of a dead animal stays covered until you click to see it. The arrows at the foot of the popup, the arrow keys or a swipe on a phone step through the records around it, nearest first. Records from the same place come first, although their dots overlap. |
 | **Read the trend** | Open the timeline to see observations per year, coloured to match the species' conservation status. Several countries appear one above the other on the same scale. |
 | **Compare countries** | See how each country's sampled species split across IUCN Red List categories, grouped by region. Narrow the chart to any subset of countries and switch between shares of species and shares of observations. GBIF's own Red List charts count records, so a few heavily recorded species can dominate them, whereas this chart counts each species once by default. Every country is labelled with its sample size (*n*), and the chart states that its shares describe the curated sample, not national prevalence. |
 | **See the numbers** | Live value boxes track observations, species, threatened-species count and the year range for the current selection. |
@@ -206,7 +206,7 @@ app/                           # the Rhino reference application
 │   ├── load_data.R            # re-exports the package + bundled-database path
 │   ├── create_database.R      # thin wrapper around gbifexplorer::build_sample()
 │   └── create_country_shapes.R # country outlines, which tell where a click falls
-├── js/                        # choosing countries, moving the map, opening popups
+├── js/                        # choosing countries, moving the map, popups, steps between cards
 ├── view/                      # Shiny modules, each self-contained
 │   ├── filters.R              # the composable control panel (returns reactives)
 │   ├── map.R                  # Leaflet map (proxy-updated, conservation-coded)
@@ -252,7 +252,9 @@ shipped occurrences carry only redistributable licences. A Cypress spec
 running app through its shell, map tiles and legend, value boxes and timeline.
 A second one
 ([`tests/cypress/e2e/countries.cy.js`](tests/cypress/e2e/countries.cy.js))
-chooses countries by mouse, keyboard, link and on a phone-sized screen.
+chooses countries by mouse, keyboard, link and on a phone-sized screen. A third
+([`tests/cypress/e2e/cards.cy.js`](tests/cypress/e2e/cards.cy.js)) steps
+between records and between species with the buttons, the keys and a swipe.
 Everything runs on push via [GitHub Actions](.github/workflows/rhino-test.yml).
 
 ## Tech stack

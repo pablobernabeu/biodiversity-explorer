@@ -2,15 +2,18 @@
 //
 // Most of the app is driven from R (Shiny + Leaflet). The browser looks after what
 // only it can know or do at once: the choice of countries on the map, where the
-// map moves, and the panels around it. R calls the functions exported here as
-// App.<name>(), from the scripts that app/main.R and app/view/ place in the page.
+// map moves, the panels around it, and the steps from one card to the next. R
+// calls the functions exported here as App.<name>(), from the scripts that
+// app/main.R and app/view/ place in the page.
 
 import { startBar } from './bar';
 import { attachCamera, listenForSpecies } from './camera';
+import { startCard } from './card';
 import { attachLand } from './land';
 import { setUpPanels } from './panels';
 import { attachPopups, listenForRecords } from './popups';
 import { leadCountry, shownCountries, startSelection } from './selection';
+import { startSteps } from './steps';
 
 export { setUpCountries } from './inputs';
 
@@ -26,6 +29,8 @@ export function start(config) {
   setUpPanels();
   listenForSpecies();
   listenForRecords();
+  startCard();
+  startSteps();
 }
 
 // Called by the map widget as soon as it is on the page.

@@ -73,12 +73,20 @@ function freeCentre({
   return window.L.point((left + x - right) / 2, (top + y - bottom) / 2);
 }
 
-// Popups open clear of the panels too. Every popup inherits these options.
+// Popups open clear of the panels too. Every popup inherits these options. On
+// phones they also stay below the map's own buttons, which would otherwise hide
+// a popup's close button.
 export function reservePopupSpace() {
   if (!map) return;
   const edges = covered(false);
+  let { top } = edges;
+  if (isNarrow()) {
+    map.getContainer().querySelectorAll('.leaflet-top .leaflet-control').forEach((control) => {
+      top = Math.max(top, control.getBoundingClientRect().bottom + GAP);
+    });
+  }
   const { options } = window.L.Popup.prototype;
-  options.autoPanPaddingTopLeft = window.L.point(edges.left, edges.top);
+  options.autoPanPaddingTopLeft = window.L.point(edges.left, top);
   options.autoPanPaddingBottomRight = window.L.point(GAP, GAP);
 }
 
@@ -102,6 +110,16 @@ const moveTo = (bounds, { withCard, maxZoom = 18 } = {}) => move(() => {
   if (animated()) map.flyToBounds(bounds, options);
   else map.fitBounds(bounds, { ...options, animate: false });
 });
+
+// Bring a place to a point on the map at once. A step from one record's popup to
+// the next keeps the card where it was and moves the map under it, so that its
+// buttons stay under the finger. The move is instant, so no popup can cut it
+// short and 'Back' has no flight to finish: it needs nothing from move().
+export function bring(place, point) {
+  if (!map) return;
+  heading = null;
+  map.panBy(map.latLngToContainerPoint(place).subtract(point), { animate: false });
+}
 
 const moveToView = (centre, zoom) => move(() => {
   if (animated()) map.flyTo(centre, zoom, { duration: SECONDS });
