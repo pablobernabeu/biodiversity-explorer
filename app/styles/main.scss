@@ -719,6 +719,9 @@ body.controls-hidden .sidebar-toggle {
   padding: 14px 16px;
   max-width: 240px;
 
+  // Clear of the host's badge, while it shows (app/js/panels.js).
+  margin-bottom: var(--badge-lift, 0);
+
   // Only phones fold the legend (see the end of this sheet).
   &__toggle,
   &__close { display: none; }
@@ -1547,7 +1550,7 @@ body.controls-hidden .sidebar-toggle {
     grid-column: 1 / -1;
     grid-row: 4;
     justify-self: end;
-    margin-bottom: 28px; // clear of the map's credits
+    margin-bottom: calc(28px + var(--badge-lift, 0px)); // clear of the map's credits
     padding: 0;
     max-width: none;
 

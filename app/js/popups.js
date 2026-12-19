@@ -8,6 +8,7 @@
 // top of one another.
 
 import { bring } from './camera';
+import { closeWelcome } from './panels';
 
 const PLACEHOLDER = /^<p data-record=(\d+)>/;
 const FOCUS_DOT = 'bio-focus-dot'; // the focused species' dots (app/view/map.R)
@@ -144,6 +145,7 @@ export function attachPopups(leafletMap) {
   map.on('popupopen', ({ popup }) => {
     open = popup;
     markOpen(true);
+    closeWelcome();
     // A popup that the user opens starts a new order.
     if (!stepping) order = nearestFirst(dotOf(popup));
     showPager(popup);

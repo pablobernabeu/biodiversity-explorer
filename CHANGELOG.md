@@ -107,6 +107,12 @@ follow semantic versioning.
 - On phones, a record's popup opened under the species card, which hid the
   popup's name, photo and close button. The card also covered the map's zoom
   and basemap buttons.
+- On a first visit, the welcome card could lie over a record's popup. Opening a
+  popup now puts the card away.
+- The badge that Posit Connect Cloud adds to the bottom-right corner on its Free
+  plan covered the colour key's button on phones and the foot of the key on
+  wider screens. The key now moves up out of the badge's way until a visitor
+  dismisses the badge.
 - On wide screens, a popup opened beside the species card could slide under it,
   out of reach of its close button and its step to the next record. Popups now
   open clear of the card and the legend.

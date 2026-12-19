@@ -39,7 +39,9 @@ function openControls(open) {
   window.dispatchEvent(new Event('resize'));
 }
 
-function closeWelcome() {
+// The welcome card goes once the visitor starts exploring: with a change of
+// country, a record's popup (popups.js), or on a phone, the controls or the key.
+export function closeWelcome() {
   const card = find('#welcome-card');
   if (card.hidden) return;
   if (card.contains(document.activeElement)) focusBar();
@@ -69,6 +71,56 @@ function followPanels() {
   };
   new MutationObserver(watchCard).observe(output, { childList: true, subtree: true });
   watchCard();
+}
+
+// Content on Connect Cloud's Free plan carries the host's badge in the
+// bottom-right corner, over the colour key, until a visitor dismisses it. The
+// badge's parts are closed to the page, so the page finds its edges by asking
+// which element lies under a few points, and lifts the key clear of it.
+const BADGE = 'posit-connect-cloud-badge';
+const STEP = 2;
+
+function badgeEdges() {
+  const badge = find(BADGE);
+  if (!badge) return null;
+  const at = (x, y) => document.elementFromPoint(x, y) === badge;
+  const x = window.innerWidth - 40;
+  const y = window.innerHeight - 30;
+  if (!at(x, y)) return null;
+  let top = y;
+  while (top > STEP && at(x, top - STEP)) top -= STEP;
+  let left = x;
+  while (left > STEP && at(left - STEP, y)) left -= STEP;
+  return { top, left };
+}
+
+function clearBadge() {
+  const legend = find('.legend');
+  legend.style.removeProperty('--badge-lift');
+  const badge = badgeEdges();
+  if (!badge) return;
+  const box = legend.getBoundingClientRect();
+  const lift = box.bottom - badge.top + 8;
+  if (box.right > badge.left && lift > 0) {
+    legend.style.setProperty('--badge-lift', `${Math.ceil(lift)}px`);
+  }
+}
+
+function followBadge() {
+  // The badge draws itself, and slides away when dismissed, a moment after
+  // each change, so look again a little later too.
+  const soon = () => [0, 300, 1200].forEach((wait) => setTimeout(clearBadge, wait));
+  let badge = null;
+  const watch = () => {
+    const next = find(BADGE);
+    if (next !== badge && next) next.addEventListener('click', soon);
+    badge = next;
+    soon();
+  };
+  new MutationObserver(watch).observe(document.body, { childList: true });
+  new ResizeObserver(clearBadge).observe(find('.legend'));
+  window.addEventListener('resize', clearBadge);
+  watch();
 }
 
 // On phones the colour key folds under a button. Once open, it closes with its
@@ -128,4 +180,5 @@ export function setUpPanels() {
   });
   onChange(closeWelcome);
   followPanels();
+  followBadge();
 }

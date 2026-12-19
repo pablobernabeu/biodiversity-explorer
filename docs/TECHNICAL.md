@@ -284,7 +284,14 @@ The colour key folds under a button. Once open, it closes with its own close
 button, with Escape or with a press anywhere else. A press on the map then only
 closes the key, as a press that closes a popup does, so that it cannot also
 switch the country. Opening the key or the controls also puts the welcome card
-away, as it would lie over them.
+away, as it would lie over them. So does opening a record's popup, on any
+screen, because the visitor has then begun to explore.
+
+On Connect Cloud's Free plan, the host adds a badge to the bottom-right corner
+of the page, where the colour key sits, until a visitor dismisses it. The
+badge's parts are closed to the page, so `panels.js` finds its edges by asking
+which element lies under a few points near the corner. It then lifts the key
+just clear of it, and drops it back once the badge has gone.
 
 On wider screens, a popup opens clear of the right-hand column, where the
 species card and the legend would cover its close button and its step to the

@@ -237,3 +237,53 @@ describe('Stepping between cards', () => {
     }))
   })
 })
+
+describe('Panels around the map', () => {
+  // Connect Cloud's Free plan adds a badge like this one to the bottom-right
+  // corner, with its parts closed to the page.
+  const addBadge = () => cy.document().then((doc) => {
+    const badge = doc.createElement('posit-connect-cloud-badge')
+    badge.setAttribute('style', 'all: initial; display: contents')
+    badge.attachShadow({ mode: 'closed' }).innerHTML = '<div style="position: fixed; '
+      + 'right: 8px; bottom: 10px; width: 250px; height: 82px; z-index: 2147483647; '
+      + 'background: #111"></div>'
+    doc.body.appendChild(badge)
+  })
+  const badgeTop = (win) => win.innerHeight - 10 - 82
+
+  it('puts the welcome card away when a record opens', () => {
+    cy.viewport(390, 844)
+    cy.visit('/?country=Madagascar')
+    cy.get('path.leaflet-interactive', LONG).should('exist')
+    settle()
+    cy.get('#welcome-card').should('be.visible')
+    openRecord()
+    cy.get('#welcome-card').should('not.be.visible')
+    cy.get('.leaflet-popup-close-button').should(pressable)
+  })
+
+  it('keeps the colour key clear of the host badge on a laptop', () => {
+    visit('?country=Peru')
+    addBadge()
+    cy.window().then((win) => {
+      cy.get('.legend').should(($legend) => {
+        expect($legend[0].getBoundingClientRect().bottom).to.be.at.most(badgeTop(win))
+      })
+    })
+  })
+
+  it('keeps the colour key clear of the host badge on a phone, until it goes', () => {
+    cy.viewport(390, 844)
+    visit('?country=Peru')
+    const key = () => cy.contains('button', 'Colour key')
+    let bottom
+    key().then(($key) => { bottom = $key[0].getBoundingClientRect().bottom })
+    addBadge()
+    key().should(pressable).click()
+    cy.get('.legend__close').should(pressable).click()
+    cy.document().then((doc) => doc.querySelector('posit-connect-cloud-badge').remove())
+    key().should(($key) => {
+      expect($key[0].getBoundingClientRect().bottom).to.be.closeTo(bottom, 1)
+    })
+  })
+})
