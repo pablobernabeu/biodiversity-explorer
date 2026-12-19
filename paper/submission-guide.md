@@ -57,7 +57,7 @@ follows.
 | Abstract (Background, New information) | Summary |
 | Introduction | Statement of need, and Comparison with existing tools |
 | Project description (Title, Design description, Funding) | The title, Functionality as the design description, and no funding |
-| Web location (URIs) | Homepage: the deployed app, <https://01a19925-65e6-fe96-506c-f72ccb522fff.share.connect.posit.cloud/>. Download page: the GitHub repository, <https://github.com/pablobernabeu/biodiversity-explorer>. |
+| Web location (URIs) | Homepage: the deployed app, <https://pablobernabeu-biodiversity-explorer.share.connect.posit.cloud/>. Download page: the GitHub repository, <https://github.com/pablobernabeu/biodiversity-explorer>. |
 | Technical specification | Platform: Shiny on the Rhino framework. Programming language: R. Operational system: any that runs R. Interface language: English. |
 | Usage rights (Use license) | MIT for the code, and CC0 1.0 or CC BY 4.0 for each occurrence record |
 | Implementation (Implements specification, Audience) | Implementation and reproducibility, Data sources and licensing, and the intended users from the Statement of need |
@@ -146,9 +146,11 @@ Ticked items are already in place.
       settings, which raises that to 16 hours. One R worker used under 0.5 GB
       in a local test. A read timeout of 15 minutes, down from 60, also stops
       idle browser tabs from spending credits.
-- [ ] Optionally, set a custom name in the same settings before submitting, so
-      that the article prints a readable address such as
+- [x] The app has a custom name in the same settings, so that the article
+      prints a readable address,
       `https://pablobernabeu-biodiversity-explorer.share.connect.posit.cloud`.
+      The earlier address, built from the app's ID, redirects to it and keeps
+      the view that a link carries.
 
 ### Repository hygiene
 
