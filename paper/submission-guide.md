@@ -124,14 +124,17 @@ Ticked items are already in place.
 
 ### Archived software
 
-- [ ] Switch the repository on in [Zenodo](https://zenodo.org/)'s GitHub
+- [x] Switch the repository on in [Zenodo](https://zenodo.org/)'s GitHub
       integration *before* publishing the release, since Zenodo archives only
       releases published after the switch is on.
-- [ ] Publish a tagged release (`v1.0.0`) on GitHub.
-- [ ] Add the software DOI to `CITATION.cff`, the README (as a badge) and the
+- [x] Publish a tagged release (`v1.0.0`) on GitHub. Zenodo archived it on 20
+      December 2026: the concept DOI, which resolves to the latest version, is
+      <https://doi.org/10.5281/zenodo.25460576>, and version 1.0.0 has
+      <https://doi.org/10.5281/zenodo.25460577>.
+- [x] Add the software DOI to `CITATION.cff`, the README (as a badge) and the
       paper, and set the release date in `CITATION.cff` and the version
       heading in `CHANGELOG.md`.
-- [ ] Add a `Date` field to `gbifexplorer/DESCRIPTION`. Without it,
+- [x] Add a `Date` field to `gbifexplorer/DESCRIPTION`. Without it,
       `citation("gbifexplorer")` prints the year as "????".
 
 ### Live demo

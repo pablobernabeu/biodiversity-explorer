@@ -4,6 +4,16 @@ All notable changes to Biodiversity Explorer are recorded here. The format
 follows [Keep a Changelog](https://keepachangelog.com/), and the project aims to
 follow semantic versioning.
 
+## [Unreleased]
+
+### Documentation
+
+- The README, `CITATION.cff`, the paper and the app's *About & data sources*
+  panel cite the software by its Zenodo DOI,
+  <https://doi.org/10.5281/zenodo.25460576>, which resolves to the latest
+  release. Version 1.0.0 has its own DOI,
+  <https://doi.org/10.5281/zenodo.25460577>.
+
 ## [1.0.0] - 2026-12-20
 
 ### Added

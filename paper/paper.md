@@ -150,7 +150,8 @@ into every export, so the sample documents itself.
 Unit and integration tests written with `testthat` [@testthat] cover both the
 package and the application, and browser tests written with Cypress [@cypress]
 use the running app as a user would. Continuous integration runs all of these
-tests on every push.
+tests on every push. The source code of version 1.0.0, which includes
+`gbifexplorer` 0.5.0, is archived on Zenodo [@explorer].
 
 # Data sources and licensing
 

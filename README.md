@@ -2,6 +2,8 @@
 
 # Biodiversity Explorer
 
+[![DOI 10.5281/zenodo.25460576](https://zenodo.org/badge/DOI/10.5281/zenodo.25460576.svg)](https://doi.org/10.5281/zenodo.25460576)
+
 An interactive Shiny application for exploring biodiversity across the world's
 17 [megadiverse countries](https://en.wikipedia.org/wiki/Megadiverse_countries),
 using real occurrence data from the
@@ -285,8 +287,15 @@ intended for non-commercial, educational and research use**. The occurrence
 data itself carries no such restriction. Every source is also documented in the
 app's *About & data sources* panel, and the CSV export embeds a citation header.
 
-To cite this work, use [`CITATION.cff`](CITATION.cff), which GitHub also offers
-through the *Cite this repository* button. When citing the data, please also
+To cite this work, please cite its archived release:
+
+> Bernabeu, P. (2026). *Biodiversity Explorer: An interactive map of GBIF
+> occurrences across the megadiverse countries* [Computer software]. Zenodo.
+> <https://doi.org/10.5281/zenodo.25460576>
+
+This DOI resolves to the latest version, and each release also has a DOI of
+its own on Zenodo. [`CITATION.cff`](CITATION.cff) gives the same details, which
+GitHub offers through the *Cite this repository* button. When citing the data, please also
 cite [GBIF.org](https://www.gbif.org/citation-guidelines) and the IUCN Red
 List. For a dataset with its own DOI, regenerate the database through the GBIF
 *downloads* API (see [`paper/`](paper/)).

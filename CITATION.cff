@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "Biodiversity Explorer: an interactive map of GBIF occurrences across the megadiverse countries"
+title: "Biodiversity Explorer: An interactive map of GBIF occurrences across the megadiverse countries"
 abstract: >-
   An open-source R/Shiny application for exploring species occurrences across
   the world's 17 megadiverse countries, integrating GBIF occurrence data with
@@ -14,6 +14,7 @@ authors:
     affiliation: "University of Oxford, Department of Education"
     orcid: "https://orcid.org/0000-0003-1083-2460"
 repository-code: "https://github.com/pablobernabeu/biodiversity-explorer"
+doi: 10.5281/zenodo.25460576
 license: MIT
 keywords:
   - biodiversity

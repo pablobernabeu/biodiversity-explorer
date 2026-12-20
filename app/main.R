@@ -183,6 +183,11 @@ provenance_block <- function(meta) {
 # ---- About & citation -------------------------------------------------------
 
 REPO_URL <- "https://github.com/pablobernabeu/biodiversity-explorer"
+# Zenodo's concept DOI, which resolves to the latest archived release, so the
+# citation stays right in every version of the app. Each release also has a
+# DOI of its own on Zenodo.
+DOI <- "10.5281/zenodo.25460576"
+DOI_URL <- paste0("https://doi.org/", DOI)
 DEVELOPER_URL <- "https://pablobernabeu.github.io/"
 BUTTERFLY_URL <- paste0(
   "https://pablobernabeu.github.io/applications-and-dashboards/",
@@ -193,16 +198,17 @@ BUTTERFLY_URL <- paste0(
 # download so the two can never drift apart.
 citation_bib <- function() {
   title_line <- paste0(
-    "  title  = {{Biodiversity Explorer: An interactive map of GBIF ",
+    "  title     = {{Biodiversity Explorer: An interactive map of GBIF ",
     "occurrences across the megadiverse countries}},"
   )
   paste(
     "@software{bernabeu2026biodiversityexplorer,",
-    "  author = {Bernabeu, Pablo},",
+    "  author    = {Bernabeu, Pablo},",
     title_line,
-    "  year   = {2026},",
-    sprintf("  url    = {%s},", REPO_URL),
-    "  note   = {Software}",
+    "  year      = {2026},",
+    "  publisher = {Zenodo},",
+    sprintf("  doi       = {%s},", DOI),
+    sprintf("  url       = {%s}", DOI_URL),
     "}",
     sep = "\n"
   )
@@ -228,7 +234,7 @@ about_modal <- function(ns) {
     "<a href='%s' target='_blank' rel='noopener'>repository</a>", REPO_URL
   )
   cite_link <- sprintf(
-    "<a href='%s' target='_blank' rel='noopener'>%s</a>", REPO_URL, REPO_URL
+    "<a href='%s' target='_blank' rel='noopener'>%s</a>", DOI_URL, DOI_URL
   )
   developer_link <- sprintf(
     "<a href='%s' target='_blank' rel='noopener'>Dr Pablo Bernabeu</a>",
@@ -295,8 +301,9 @@ about_modal <- function(ns) {
       provenance_block(app_meta),
       tags$h5("How to cite"),
       tags$p(class = "about__cite", HTML(paste0(
-        "Bernabeu, P. (2026). Biodiversity Explorer: An interactive map of ",
-        "GBIF occurrences across the megadiverse countries [Software]. ",
+        "Bernabeu, P. (2026). <i>Biodiversity Explorer: An interactive map of ",
+        "GBIF occurrences across the megadiverse countries</i> [Computer software]. ",
+        "Zenodo. ",
         cite_link
       ))),
       div(
