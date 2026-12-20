@@ -142,13 +142,14 @@ Ticked items are already in place.
 - [x] The app runs publicly on Posit Connect Cloud, and its address serves as
       the homepage in ARPHA's *Web location* field.
 - [ ] Make sure the demo stays up through review. The Free plan allows 20
-      usage credits a month, and the app, set to 1 CPU and 4 GB of memory,
-      spends 1.75 credits an hour. After about 11 hours of use, the app would
-      pause until the next monthly period begins.
-- [ ] To stretch the allowance, lower the app's memory to 2 GB in its content
-      settings, which raises that to 16 hours. One R worker used under 0.5 GB
-      in a local test. A read timeout of 15 minutes, down from 60, also stops
-      idle browser tabs from spending credits.
+      usage credits a month, and the app, set to 1 CPU and 2 GB of memory,
+      spends 1.25 credits an hour, so the allowance covers about 16 hours of
+      use a month. Posit did not enforce the limit in December 2026, but if it
+      does, the app would pause until the next monthly period begins.
+- [x] The app's content settings stretch the allowance. Memory is 2 GB, since
+      one R worker used under 0.5 GB in a local test, and at most three worker
+      processes start, which fit in that memory. A read timeout of 15 minutes,
+      down from 60, stops idle browser tabs from spending credits.
 - [x] The app has a custom name in the same settings, so that the article
       prints a readable address,
       `https://pablobernabeu-biodiversity-explorer.share.connect.posit.cloud`.
