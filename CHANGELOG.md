@@ -4,7 +4,7 @@ All notable changes to Biodiversity Explorer are recorded here. The format
 follows [Keep a Changelog](https://keepachangelog.com/), and the project aims to
 follow semantic versioning.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-20
 
 ### Added
 

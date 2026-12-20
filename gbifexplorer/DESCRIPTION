@@ -1,6 +1,7 @@
 Package: gbifexplorer
 Title: Build and Explore Curated GBIF Biodiversity Samples
 Version: 0.5.0
+Date: 2026-12-20
 Authors@R:
     person("Pablo", "Bernabeu", email = "pcbernabeu@gmail.com",
            role = c("aut", "cre"),

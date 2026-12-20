@@ -25,7 +25,7 @@ keywords:
   - data visualization
   - megadiverse countries
 version: "1.0.0"
-date-released: "2026-11-01"
+date-released: "2026-12-20"
 references:
   - type: database
     title: "GBIF Occurrence Data"
